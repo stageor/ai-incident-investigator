@@ -37,6 +37,19 @@ The fixes are weaker than the lines. When all 12 suggested fixes were put into t
 
 On the 12 practice breaks used while building it, the final version found 11 of 12. One answer takes about 7 to 9 seconds on a MacBook Air with 24 GB of memory.
 
+### An app I did not write
+
+The last exam is a [URL shortener by Real Python](https://github.com/realpython/materials/tree/master/fastapi-url-shortener), with 7 files of code and a database. A program tried 139 small mistakes in it. 86 of them broke a page, and it picked 11 by chance. The right answers were committed before the test ran, in the commit "write real app exam before running it".
+
+| Real app, 11 breaks, three runs | Easy | Hard | Total |
+|---|---|---|---|
+| Simple rules, no AI | 5 of 5 | 0 of 6 | 5 of 11 |
+| **The Investigator** | **5, 4 and 5 of 5** | **6, 6 and 6 of 6** | **11, 10 and 11 of 11** |
+
+It named the right file and the right line 32 times out of 33. All 32 suggested fixes worked when they were put into the app. One answer takes about 36 seconds.
+
+There is only one mistake in the app at a time. The gym app below has several mistakes at the same time, and it is harder.
+
 ### Apps with many files
 
 A small gym app, split into 6 files, was used to teach the Investigator to work across files. Here it must name the right file and the right line. This is practice, not an exam: the question to the model was improved while looking at these 8 breaks.
@@ -47,7 +60,7 @@ A small gym app, split into 6 files, was used to teach the Investigator to work 
 | First question to the model, one run | 3 of 3 | 3 of 5 | 6 of 8 |
 | **Final version, three runs** | **3, 3 and 3 of 3** | **4, 4 and 3 of 5** | **7, 7 and 6 of 8** |
 
-The model does not always give the same answer to the same question, so a difference of one break can be luck. The gain over the first question is small and not proven yet. It always misses a function that forgets to return its result. One answer takes about 25 seconds.
+The model does not always give the same answer to the same question, so a difference of one break can be luck. The gain over the first question is small and not proven yet. In this app it always misses a function that forgets to return its result, but it found the same kind of mistake in the real app. One answer takes about 25 seconds.
 
 ## How it works
 
@@ -76,6 +89,12 @@ watch_app(my_app)
 ollama pull gemma4:12b
 ```
 
+   Then make a version that can read longer questions. It downloads nothing:
+
+```
+ollama create gemma4-long -f Modelfile
+```
+
 3. Install the libraries:
 
 ```
@@ -97,19 +116,27 @@ python3 -m venv .venv
 .venv/bin/python score.py many_files.json
 ```
 
-6. Investigate only the newest break:
+6. Put 11 mistakes into the real app, score the Investigator, then test the fixes from the three saved runs:
+
+```
+.venv/bin/python make_breaks.py real_app_exam.json
+.venv/bin/python score.py real_app_exam.json
+.venv/bin/python check_real_fixes.py
+```
+
+7. Investigate only the newest break:
 
 ```
 .venv/bin/python investigator.py
 ```
 
-7. Check which suggested fixes work:
+8. Check which fixes work in the library app:
 
 ```
 .venv/bin/python check_fixes.py
 ```
 
-8. Run the tests:
+9. Run the tests:
 
 ```
 .venv/bin/python -m pytest
@@ -123,14 +150,16 @@ python3 -m venv .venv
 - **Evidence:** without the saved values, the model gave advice that would charge a customer 102 instead of 12.
 - **Think first, answer second:** on the gym app, five new questions did not beat the first one. The best scores came from two things together: the model writes four short steps before its answer, and it sees the shared data as it was when the app broke.
 - **Run it more than once:** the same test gave 7, 7 and 6 of 8, so one run is not enough to trust a small difference.
+- **Real code shows real problems:** the first try on an app I did not write found three problems in my own tool before the model answered anything. One was that a database error has many lines, and the tool sent only the last one.
 - **Privacy:** hiding a value by its name was not enough. The same password was also in the page address and in the error message. The old recorder failed 5 of the 6 privacy tests, and the new one passes all 6.
 
 The full story, with the failures, is in [notes.md](notes.md).
 
 ## Limits
 
-- It is tested on three small apps, each under 130 lines, with breaks written for the test. Real apps will be harder.
-- The score checks the guilty line, not the fix. 3 of the 12 fixes did not work.
+- It is tested on four small apps. The biggest one has 233 lines. Bigger apps will be harder.
+- In the real app exam, a program made the mistakes, one at a time. Mistakes made by people can be harder to find.
+- The score checks the guilty line, not the fix. In the library app, 3 of the 12 fixes did not work.
 - The live page replays saved answers from a real run, because the model runs on a laptop.
 - Only about 9,000 letters of code are sent for an app with many files. Files that do not fit are left out, and their names are printed.
 - The recorder hides passwords, emails, phone numbers and card numbers, but not people's names. It can miss private data that has an unusual name and an unusual shape.
@@ -151,6 +180,11 @@ The full story, with the failures, is in [notes.md](notes.md).
 | `practice_shop.py` and `answer_sheet.json` | Practice app and its right answers |
 | `library.py` and `final_exam.json` | Final exam app and its right answers |
 | `gym/` and `many_files.json` | Practice app with many files and its right answers |
+| `shortener_app/` and `real_app_exam.json` | App by Real Python and its right answers |
+| `make_mistakes.py` | Puts small mistakes into the real app and picks 11 by chance |
+| `real_app.py` and `use_shortener.py` | Copy the real app and use it like a normal user |
+| `check_real_fixes.py` | Tests each suggested fix in the real app |
+| `Modelfile` | Settings for the model that reads longer questions |
 | `questions/` | Each version of the question to the model |
 | `results/` | Every answer the model gave |
 | `notes.md` | What broke and how I fixed it |

@@ -145,3 +145,19 @@
 - problem 4: one mistake made app run forever
 - fix: app is stopped after 20 seconds
 - also: one file apps still send exactly same text to ai, so final exam score is still valid
+
+## 18. result of real app
+
+- result: three runs, 11, 10 and 11 out of 11. simple rules got 5. ai named right line 32 times out of 33
+- what broke: one time ai blamed line 40, right line is 41. its own steps also said line 40 in good run, so good run was partly luck
+- fixes: i put every fix into app and opened all pages. 32 of 32 fixes on right lines worked
+- surprise: real app score is better than gym score. my guess is because real app has only one mistake at same time, gym has many
+- also: ai found forgotten return in real app three times, but in gym it never found it
+- be careful: mistakes were made by program, one at a time. mistakes made by people can be harder
+
+## project is finished
+
+- live link: yes
+- test number: yes
+- written note of what broke and how i fixed it: yes, 18 stories
+- maybe later: connect apps of my classmates, bigger apps, more mistakes at same time

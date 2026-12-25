@@ -1,0 +1,150 @@
+{
+    "exam": "real_app_exam.json",
+    "model": "gemma4:12b",
+    "thinking": "none",
+    "answers": [
+        {
+            "question": "11_steps_first",
+            "break_name": "name is spelled wrong",
+            "kind": "easy",
+            "right_lines": [
+                20
+            ],
+            "ai_line": 20,
+            "result": "right",
+            "seconds": 33,
+            "question_length": 3436,
+            "ai_answer": "Step 1: The model reference `models.UR` was wrong because the class is named `URL`.\nStep 2:\n- `shortener_app/crud.py` line 20: `query = select(models.UR).where(`\n- `shortener_app/crud.py` line 29: `query = select(models.URL).where(`\n- `shortener_app/models.py` line 6: `class URL(Base):`\nStep 3: Line 20 in `crud.py` is incorrect; lines 29 in `crud.py` and 6 in `models.py` are correct.\nStep 4: `shortener_app/crud.py` line 20 is the line that contains the error.\n\nWrong value: `models.UR` in `shortener_app/crud.py` line 20\nReason: A typo where `UR` was used instead of `URL`\nGuilty file: shortener_app/crud.py\nGuilty line: 20: query = select(models.UR).where(\nFix: query = select(models.URL).where("
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "name is spelled wrong",
+            "kind": "easy",
+            "right_lines": [
+                10
+            ],
+            "ai_line": 10,
+            "result": "right",
+            "seconds": 32,
+            "question_length": 3352,
+            "ai_answer": "Step 1: The attribute `UR` does not exist in `models.URL`.\nStep 2:\n- `shortener_app/crud.py` line 10: `db_url = models.UR(`\n- `shortener_app/models.py` line 6: `class URL(Base):`\nStep 3: Line 10 in `crud.py` is incorrect because it references a non-existent attribute.\nStep 4: `shortener_app/crud.py` line 10 is the first line to introduce the error.\n\nWrong value: `models.UR` is not a valid attribute of the models module.\nReason: A typo occurred where `UR` was written instead of `URL`.\nGuilty file: shortener_app/crud.py\nGuilty line: 10: db_url = models.UR(\nFix: db_url = models.URL("
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "two values are swapped",
+            "kind": "easy",
+            "right_lines": [
+                41
+            ],
+            "ai_line": 40,
+            "result": "wrong",
+            "seconds": 37,
+            "question_length": 3220,
+            "ai_answer": "Step 1: The value of `message` was \"URL 'http://testserver/1KQIM' doesn't exist\" instead of an integer.\nStep 2:\n- File shortener_app/main.py, line 40: `message = f\"URL '{request.url}' doesn't exist\"`\n- File shortener_app/main.py, line 41: `raise HTTPException(status_code=message, detail=404)`\n- File shortener_app/main.py, line 70: `raise_not_found(request)`\n- File shortener_app/main.py, line 86: `raise_not_found(request)`\n- File shortener_app/main.py, line 103: `raise_not_found(request)`\nStep 3: Line 40 is incorrect because it creates a string for a field that requires an integer; lines 70, 86, and 103 are correct as they call the function.\nStep 4: File shortener_app/main.py, line 40\n\nWrong value: The message \"URL 'http://testserver/1KQIM' doesn't exist\" was assigned to the status_code variable.\nReason: The `status_code` parameter in `HTTPException` requires an integer, but a string was provided.\nGuilty file: shortener_app/main.py\nGuilty line: 40: message = f\"URL '{request.url}' doesn't exist\"\nFix: message = \"URL not found\""
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "number is written as text",
+            "kind": "easy",
+            "right_lines": [
+                36
+            ],
+            "ai_line": 36,
+            "result": "right",
+            "seconds": 33,
+            "question_length": 3402,
+            "ai_answer": "Step 1: The value of `db_url.clicks` was expected to be an integer, but the code attempted to add a string to it.\nStep 2:\n- `shortener_app/models.py` line 14: `clicks: Mapped[int] = mapped_column(default=0)`\n- `shortener_app/crud.py` line 36: `db_url.clicks += \"1\"`\nStep 3:\n- `shortener_app/models.py` line 14 is correct (defines the column as an integer).\n- `shortener_app/crud.py` line 36 is incorrect (attempts to add a string to an integer).\nStep 4: `shortener_app/crud.py` line 36\n\nWrong value: The string \"1\" was used instead of the integer 1 in `crud.py`.\nReason: The code tried to perform addition between an integer and a string.\nGuilty file: shortener_app/crud.py\nGuilty line: 36: db_url.clicks += \"1\"\nFix: db_url.clicks += 1"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "brackets are forgotten",
+            "kind": "easy",
+            "right_lines": [
+                26
+            ],
+            "ai_line": 26,
+            "result": "right",
+            "seconds": 33,
+            "question_length": 3342,
+            "ai_answer": "Step 1: The `get_settings` object was accessed as a property instead of being called as a function.\nStep 2:\n- `shortener_app/config.py` line 15: `def get_settings() -> Settings:`\n- `shortener_app/database.py` line 7: `get_settings().db_url`\n- `shortener_app/main.py` line 26: `base_url = URL(get_settings.base_url)`\nStep 3:\n- `shortener_app/config.py` line 15: Correct\n- `shortener_app/database.py` line 7: Correct\n- `shortener_app/main.py` line 26: Incorrect\nStep 4: `shortener_app/main.py` line 26\n\nWrong value: `get_settings` is a function, but it was accessed as an object with a `.base_url` attribute.\nReason: The code forgot to call the function `get_settings()` to retrieve the settings object.\nGuilty file: shortener_app/main.py\nGuilty line: 26: base_url = URL(get_settings.base_url)\nFix: base_url = URL(get_settings().base_url)"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "return is forgotten",
+            "kind": "hard",
+            "right_lines": [
+                11
+            ],
+            "ai_line": 11,
+            "result": "right",
+            "seconds": 29,
+            "question_length": 3463,
+            "ai_answer": "Step 1: The value of `key` was `None` (or missing) when `db.commit()` was called.\nStep 2:\n- `shortener_app/crud.py` line 8: `key = keygen.create_unique_random_key(db)`\n- `shortener_app/crud.py` line 9: `secret_key = f\"{key}_{keygen.create_random_key(length=8)}\"`\n- `shortener_app/crud.py` line 10: `db_url = models.URL(target_url=url.target_url, key=key, secret_key=secret_key)`\n- `shortener_app/keygen.py` line 9: `def create_random_key(length: int = 5) -> str:`\n- `shortener_app/keygen.py` line 11: `\"\".join(secrets.choice(chars) for _ in range(length))`\n- `shortener_app/keygen.py` line 14: `def create_unique_random_key(db: Session) -> str:`\n- `shortener_app/keygen.py` line 15: `key = create_random_key()`\n- `shortener_app/keygen.py` line 16: `while crud.get_db_url_by_key(db, key):`\n- `shortener_app/keygen.py` line 17: `key = create_random_key()`\nStep 3: All lines are correct in logic, but the implementation of `create_random_key` in `keygen.py` is incorrect because it doesn't return the generated string.\nStep 4: `shortener_app/keygen.py` line 11: `\"\".join(secrets.choice(chars) for _ in range(length))`\n\nWrong value: `key` was `None` because `create_random_key` returned nothing\nReason: The function `create_random_key` lacks a `return` statement\nGuilty file: shortener_app/keygen.py\nGuilty line: 11: \"\".join(secrets.choice(chars) for _ in range(length))\nFix: return \"\".join(secrets.choice(chars) for _ in range(length))"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "brackets are forgotten",
+            "kind": "hard",
+            "right_lines": [
+                32
+            ],
+            "ai_line": 32,
+            "result": "right",
+            "seconds": 36,
+            "question_length": 3400,
+            "ai_answer": "Step 1: The `db_url` variable in `get_url_info` was a method object instead of a model instance.\nStep 2:\n- `shortener_app/crud.py` line 32: `return db.scalars(query).first`\n- `shortener_app/main.py` line 83: `if db_url := crud.get_db_url_by_secret_key(db, secret_key=secret_key):`\n- `shortener_app/main.py` line 84: `return get_admin_info(db_url)`\n- `shortener_app/main.py` line 28: `\"administration info\", secret_key=db_url.secret_key`\nStep 3: Line 32 in `crud.py` is incorrect because it returns the method `first` instead of the result of the method.\nStep 4: `shortener_app/crud.py` line 32\n\nWrong value: `db_url` was the method `first` instead of a database record\nReason: The `get_db_url_by_secret_key` function returned the method object without calling it\nGuilty file: shortener_app/crud.py\nGuilty line: 32:     return db.scalars(query).first\nFix:     return db.scalars(query).first()"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "value is empty",
+            "kind": "hard",
+            "right_lines": [
+                10
+            ],
+            "ai_line": 10,
+            "result": "right",
+            "seconds": 31,
+            "question_length": 3443,
+            "ai_answer": "Step 1: The value of `chars` was `None` in `shortener_app/keygen.py`.\nStep 2: `shortener_app/keygen.py` line 10: `chars = None`\nStep 3: Line 10 in `shortener_app/keygen.py` is incorrect because it initializes the variable to `None` instead of a string of characters.\nStep 4: `shortener_app/keygen.py` line 10 is the line that made the value wrong.\n\nWrong value: `chars` was `None` in `shortener_app/keygen.py`\nReason: `secrets.choice()` requires a sequence, but `chars` was initialized as `None`\nGuilty file: shortener_app/keygen.py\nGuilty line: 10: chars = None\nFix: chars = string.ascii_letters + string.digits"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "two values are swapped",
+            "kind": "hard",
+            "right_lines": [
+                83
+            ],
+            "ai_line": 83,
+            "result": "right",
+            "seconds": 38,
+            "question_length": 3359,
+            "ai_answer": "Step 1: The `db` variable in `get_db_url_by_secret_key` was a string (`'hidden'`) instead of a `Session` object.\nStep 2:\n- `shortener_app/main.py` line 81: `db: Annotated[Session, Depends(get_db)]`\n- `shortener_app/main.py` line 83: `if db_url := crud.get_db_url_by_secret_key(secret_key, secret_key=db):`\n- `shortener_app/crud.py` line 27: `db: Session, secret_key: str`\n- `shortener_app/crud.py` line 30: `models.URL.secret_key == secret_key, models.URL.is_active`\n- `shortener_app/crud.py` line 32: `return db.scalars(query).first()`\nStep 3: Line 81 is correct; Line 83 is incorrect because it passes the wrong variable to the wrong parameter.\nStep 4: `shortener_app/main.py` line 83\n\nWrong value: `db` was passed as the string `'hidden'` instead of the Session object.\nReason: The `secret_key` argument was assigned the `db` session object, and the `db` argument received the `secret_key` string.\nGuilty file: shortener_app/main.py\nGuilty line: 83: if db_url := crud.get_db_url_by_secret_key(secret_key, secret_key=db):\nFix: if db_url := crud.get_db_url_by_secret_key(db=db, secret_key=secret_key):"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "number is written as text",
+            "kind": "hard",
+            "right_lines": [
+                9
+            ],
+            "ai_line": 9,
+            "result": "right",
+            "seconds": 37,
+            "question_length": 3379,
+            "ai_answer": "Step 1: The value of `length` was a string `'8'` instead of an integer `8`.\nStep 2:\n- `shortener_app/crud.py` line 9: `secret_key = f\"{key}_{keygen.create_random_key(length=\"8\")}\"`\n- `shortener_app/keygen.py` line 9: `def create_random_key(length: int = 5) -> str:`\n- `shortener_app/keygen.py` line 11: `return \"\".join(secrets.choice(chars) for _ in range(length))`\nStep 3: Line 11 of `keygen.py` is correct (it expects an int), but line 9 of `crud.py` is incorrect because it passes a string.\nStep 4: `shortener_app/crud.py` line 9: `secret_key = f\"{key}_{keygen.create_random_key(length=\"8\")}\"`\n\nWrong value: `length` was the string `'8'` instead of an integer\nReason: A string was passed to `range()`, which requires an integer\nGuilty file: shortener_app/crud.py\nGuilty line: 9: secret_key = f\"{key}_{keygen.create_random_key(length=\"8\")}\"\nFix: secret_key = f\"{key}_{keygen.create_random_key(length=8)}\""
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "number is written as text",
+            "kind": "hard",
+            "right_lines": [
+                9
+            ],
+            "ai_line": 9,
+            "result": "right",
+            "seconds": 38,
+            "question_length": 3406,
+            "ai_answer": "Step 1: The `length` parameter in `create_random_key` was a string (`'5'`) instead of an integer.\nStep 2:\n- `shortener_app/keygen.py` line 9: `def create_random_key(length: int = \"5\") -> str:`\n- `shortener_app/keygen.py` line 14: `def create_unique_random_key(db: Session) -> str:`\n- `shortener_app/keygen.py` line 15: `key = create_random_key()`\n- `shortener_app/crud.py` line 8: `key = keygen.create_unique_random_key(db)`\n- `shortener_app/crud.py` line 9: `secret_key = f\"{key}_{keygen.create_random_key(length=8)}\"`\nStep 3: Line 9 in `keygen.py` is incorrect because it provides a string as a default value for an integer parameter.\nStep 4: `shortener_app/keygen.py` line 9: `def create_random_key(length: int = \"5\") -> str:`\n\nWrong value: `length` was the string `'5'` instead of the integer `5` in `keygen.py`\nReason: The default value for the `length` parameter was defined as a string\nGuilty file: shortener_app/keygen.py\nGuilty line: 9: def create_random_key(length: int = \"5\") -> str:\nFix: def create_random_key(length: int = 5) -> str:"
+        }
+    ]
+}

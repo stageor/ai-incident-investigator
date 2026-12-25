@@ -87,6 +87,9 @@ code { font: 400 0.88em/1.6 var(--mono); }
 .numbers thead th { color: var(--soft); font-size: 15px; }
 .numbers tbody tr:last-child > * { font-weight: 600; }
 .numbers p { max-width: 40rem; margin: 1.6rem 0 0; }
+.numbers h3 { font: 300 23px/1.25 var(--show); letter-spacing: -0.01em; margin: 3.2rem 0 0; }
+.numbers p + table { margin-top: 1.4rem; }
+.numbers tbody th { width: 62%; }
 
 .foot { border-top: 1px solid var(--rule); font-size: 15px; color: var(--soft); }
 .foot .wrap { padding-top: 1.6rem; padding-bottom: 2.4rem; }
@@ -159,7 +162,16 @@ code { font: 400 0.88em/1.6 var(--mono); }
           </tbody>
         </table>
         <p>This library app was not used while building the Investigator, and the right answers were saved before the test ran. The test was run three times, with the same scores each time. The fixes are weaker than the lines: 9 of the 12 worked when they were put into the app.</p>
-        <p>The app is small and its breaks were written for the test. Real apps will be harder.</p>
+        <h3>On an app I did not write</h3>
+        <p>The last test used a URL shortener app by Real Python, with 7 files and a database. A program put 11 mistakes into it, one at a time.</p>
+        <table>
+          <thead><tr><th scope="col">11 breaks, three runs</th><th scope="col">Guilty line found</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Blaming the line that broke</th><td>15 of 33</td></tr>
+            <tr><th scope="row">The Investigator</th><td>32 of 33</td></tr>
+          </tbody>
+        </table>
+        <p>Both apps are small. Bigger apps, and mistakes made by people, will be harder.</p>
         <p>The model is free and runs on a laptop, so it is not online. This page shows its saved answers from a real run on 25 December 2026. <a href="https://github.com/stageor/ai-incident-investigator">Run it yourself from GitHub.</a></p>
       </div>
     </div>
