@@ -65,6 +65,12 @@ def snack_price(snack_name):
     return snack_prices[snack_name] + 1
 
 
+# app promises number but gives back nothing, so it breaks after function is finished
+@little_app.get("/wrong-answer", response_model=int)
+def wrong_answer():
+    return None
+
+
 # breaks app, reads every file recorder saved, then removes those test files
 def break_app(address, how_many_times):
     files_before = os.listdir("incidents")
@@ -129,6 +135,12 @@ def test_private_shared_data_is_hidden():
     text = saved_text("/snack/tea")
     assert "api_key" in text
     assert "made-up-key-55" not in text
+
+
+def test_break_after_function_is_finished_is_explained():
+    text = saved_text("/wrong-answer")
+    assert "after function wrong_answer was finished" in text
+    assert '"app_file": "test_recorder.py"' in text
 
 
 # hiding too much is also bad, ai needs these clues

@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 
 from investigator import ask_ai, best_question, many_files_question, model_name, read_incident, thinking_level
+from real_app import find_saved_break, project_folder
 
 # old question is here too, to see how much better new one is
 questions_to_test = ["1_current", best_question]
@@ -13,7 +14,7 @@ questions_to_test = ["1_current", best_question]
 exam_file = "answer_sheet.json"
 if len(sys.argv) > 1:
     exam_file = sys.argv[1]
-if exam_file == "many_files.json":
+if exam_file in ["many_files.json", "real_app_exam.json"]:
     questions_to_test = [many_files_question]
 
 
@@ -46,7 +47,8 @@ def find_line_number(text, words_before):
 
 # app with many files needs right file and right line, other apps need only right line
 def is_right(text, line_number, case):
-    right_file = case.get("right_file", "")
+    # ai can write only crud.py in place of shortener_app/crud.py, that is fine
+    right_file = os.path.basename(case.get("right_file", ""))
     return right_file in text and line_number in case["right_lines"]
 
 
@@ -62,6 +64,11 @@ def find_incident(app_file, address):
     return newest_match
 
 
+# each copy of real app is in its own folder, other apps are in main folder
+def go_to_app_folder(case):
+    os.chdir(os.path.join(project_folder, case.get("app_folder", ".")))
+
+
 def print_score(name, easy_right, hard_right):
     print(name.ljust(18), "easy", easy_right, "out of", how_many["easy"], "  hard", hard_right, "out of", how_many["hard"], "  total", easy_right + hard_right, "out of", len(answer_sheet))
 
@@ -74,12 +81,17 @@ rules_right = {"easy": 0, "hard": 0}
 all_clues = []
 
 for case in answer_sheet:
-    incident_name = find_incident(case["app_file"], case["address"])
-    if incident_name == "not found":
-        print("no saved break for", case["address"], "so run make_breaks.py first")
+    if "app_folder" in case:
+        incident_name = find_saved_break(case["app_folder"])
+    else:
+        incident_name = find_incident(case["app_file"], case["address"])
+    if incident_name in ["", "not found"]:
+        print("no saved break for", case["break_name"], "so run make_breaks.py first")
         raise SystemExit
 
+    go_to_app_folder(case)
     clues = read_incident(incident_name)
+    os.chdir(project_folder)
     all_clues.append(clues)
     how_many[case["kind"]] = how_many[case["kind"]] + 1
     if is_right(clues["where_it_broke"], find_line_number(clues["where_it_broke"], "line"), case):
@@ -98,7 +110,9 @@ for question_name in questions_to_test:
     for case_number in range(len(answer_sheet)):
         case = answer_sheet[case_number]
         start_time = time.time()
-        ai_answer = ask_ai(all_clues[case_number], question_name)
+        go_to_app_folder(case)
+        ai_answer, question_length = ask_ai(all_clues[case_number], question_name)
+        os.chdir(project_folder)
         seconds_taken = round(time.time() - start_time)
         ai_line = find_line_number(find_last_answer(ai_answer, "guilty line"), "guilty line")
 
@@ -116,6 +130,7 @@ for question_name in questions_to_test:
             "ai_line": ai_line,
             "result": result,
             "seconds": seconds_taken,
+            "question_length": question_length,
             "ai_answer": ai_answer,
         })
         # saved after each answer, so nothing is lost if test is stopped in middle

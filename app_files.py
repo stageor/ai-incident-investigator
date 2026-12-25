@@ -1,7 +1,7 @@
 import ast
 import os
 
-# local model reads only about 4000 small pieces of text at once, more than this would be cut
+# model can read only some text at once, so big apps do not fit
 most_letters = 9000
 
 

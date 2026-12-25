@@ -4,3 +4,4 @@ __pycache__/
 .env
 incidents/
 .pytest_cache/
+real_app_copies/

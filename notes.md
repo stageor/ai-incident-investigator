@@ -125,3 +125,23 @@
 - result: 12, 12 and 12. same lines each time. older question got 8, 8 and 8
 - also: breaks were made again with new recorder, so new code did not damage old result
 - be careful: it is same 12 breaks each time. this shows score is stable, not that it works on every app
+
+## 16. app i did not write
+
+- why: i wrote shop, library and gym myself, and i also wrote their mistakes. somebody can say i made it easy
+- what: url shortener app by real python. it has 7 files with code and real database. i did not change its code
+- how: program make_mistakes.py puts mistakes in it, not me. it tried 139 small mistakes, 86 of them broke page. then it picked 11 by chance, 5 easy and 6 hard
+- rule: one line is used one time, and same mistake maximum two times in easy and two times in hard. i added this before any ai answer, because first pick had only wrong spelling in easy ones
+- rule: right answers are saved in git before running it, same as first final exam
+
+## 17. real app showed problems before ai started
+
+- problem 1: database error has many lines, and last line is only link to website. tool was sending only last line to ai
+- fix: tool now sends full error text
+- problem 2: page can break after function is finished, when it gives back wrong thing. then error has no line from app, and tool stopped with error
+- fix: tool now says which function was finished before break
+- problem 3: this app is two times bigger than gym, so question was close to limit of what model can read at once
+- fix: made gemma4-long from same model, it can read two times more. it is free and does not download again
+- problem 4: one mistake made app run forever
+- fix: app is stopped after 20 seconds
+- also: one file apps still send exactly same text to ai, so final exam score is still valid

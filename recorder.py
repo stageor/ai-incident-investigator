@@ -166,6 +166,16 @@ def save_incident(request, error):
     raw_shared_values = collect_shared_values(error, request.url.path, private_values)
     app_file, saved_values = collect_details(error, private_values)
 
+    # page can also break after our function is finished, when it gives back wrong thing
+    page_function = inspect.unwrap(request.scope["endpoint"])
+    page_file = os.path.relpath(page_function.__code__.co_filename)
+    page_place = "after function " + page_function.__name__ + ' was finished, File "' + page_file + '", line ' + str(page_function.__code__.co_firstlineno)
+    if app_file == "not found":
+        app_file = page_file
+
+    # some errors have many lines, so keep all of them
+    what_went_wrong = "".join(traceback.format_exception_only(error)).strip()
+
     shared_values = []
     for shared_value in raw_shared_values:
         shared_values.append(clean_text(shared_value, private_values)[:300])
@@ -175,6 +185,8 @@ def save_incident(request, error):
         "address": clean_text(request.url.path, private_values),
         "app_file": app_file,
         "main_file": request.app.state.main_file,
+        "page_place": page_place,
+        "what_went_wrong": clean_text(what_went_wrong, private_values)[:600],
         "values": saved_values,
         "shared_values": shared_values,
         "error_lines": clean_text(error_text, private_values).splitlines(),

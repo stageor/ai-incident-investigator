@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from gym.main import gym_app
 from library import library_app
 from practice_shop import shop_app
+from real_app import break_real_app
 
 # test client opens addresses without starting real server
 browsers = {
@@ -23,8 +24,14 @@ with open(exam_file) as sheet_file:
     answer_sheet = json.load(sheet_file)
 
 for case in answer_sheet:
-    browser = browsers[case["app_file"]]
     print("break:", case["break_name"])
+
+    # real app has its own copy for each mistake
+    if "app_folder" in case:
+        print(break_real_app(case))
+        continue
+
+    browser = browsers[case["app_file"]]
 
     for address in case["open_first"]:
         print("  ", address, "->", browser.get(address).status_code)

@@ -6,6 +6,8 @@ from openai import OpenAI
 from app_files import find_app_files, read_app_code
 
 model_name = "gemma4:12b"
+# same model, but it can read two times more text. it is made from Modelfile
+long_model_name = "gemma4-long"
 
 # none is fast, high thinks longest before answer
 thinking_level = "none"
@@ -13,6 +15,9 @@ thinking_level = "none"
 # questions are saved in questions folder
 best_question = "4_with_values"
 many_files_question = "11_steps_first"
+
+# full place of questions folder, so this works from folder of any app
+questions_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "questions")
 
 # ai runs on this laptop, so no real key is needed
 local_ai = OpenAI(base_url="http://localhost:11434/v1", api_key="not-needed")
@@ -34,6 +39,9 @@ def read_incident(incident_name):
             where_it_broke = line.strip()
             code_that_broke = error_lines[line_number + 1].strip()
 
+    if where_it_broke == "not found":
+        where_it_broke = incident.get("page_place", "not found")
+
     values = incident.get("values", [])
     if len(values) == 0:
         values = ["no values were saved"]
@@ -50,7 +58,7 @@ def read_incident(incident_name):
         "address": incident["address"],
         "where_it_broke": where_it_broke,
         "code_that_broke": code_that_broke,
-        "what_went_wrong": error_lines[-1],
+        "what_went_wrong": incident.get("what_went_wrong", error_lines[-1]),
         "values": "\n".join(values),
         "shared_values": "\n".join(shared_values),
     }
@@ -58,7 +66,7 @@ def read_incident(incident_name):
 
 
 def ask_ai(clues, question_name):
-    with open("questions/" + question_name + ".txt") as question_file:
+    with open(os.path.join(questions_folder, question_name + ".txt")) as question_file:
         question = question_file.read()
 
     app_code, left_out = read_app_code(clues["app_files"])
@@ -74,8 +82,12 @@ def ask_ai(clues, question_name):
     question = question.replace("SHARED_VALUES", clues["shared_values"])
     question = question.replace("APP_CODE", app_code)
 
+    chosen_model = model_name
+    if len(clues["app_files"]) > 1:
+        chosen_model = long_model_name
+
     answer = local_ai.chat.completions.create(
-        model=model_name,
+        model=chosen_model,
         reasoning_effort=thinking_level,
         # zero means same question should get same answer each time
         temperature=0,
@@ -86,7 +98,8 @@ def ask_ai(clues, question_name):
     answer_text = answer.choices[0].message.content
     if answer_text is None:
         answer_text = ""
-    return answer_text
+    # second number says how long question was
+    return answer_text, answer.usage.prompt_tokens
 
 
 # this part runs only when this file is started directly
@@ -109,4 +122,5 @@ if __name__ == "__main__":
     print()
     print("asking ai, please wait...")
     print()
-    print(ask_ai(clues, question_name))
+    ai_answer, question_length = ask_ai(clues, question_name)
+    print(ai_answer)
