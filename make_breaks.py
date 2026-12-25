@@ -3,6 +3,7 @@ import sys
 
 from fastapi.testclient import TestClient
 
+from gym.main import gym_app
 from library import library_app
 from practice_shop import shop_app
 
@@ -10,6 +11,7 @@ from practice_shop import shop_app
 browsers = {
     "practice_shop.py": TestClient(shop_app, raise_server_exceptions=False),
     "library.py": TestClient(library_app, raise_server_exceptions=False),
+    "gym/main.py": TestClient(gym_app, raise_server_exceptions=False),
 }
 
 # word after make_breaks.py says which exam to use

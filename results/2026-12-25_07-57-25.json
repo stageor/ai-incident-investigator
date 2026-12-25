@@ -1,0 +1,304 @@
+{
+    "exam": "many_files.json",
+    "model": "gemma4:12b",
+    "thinking": "none",
+    "answers": [
+        {
+            "question": "8_shared_data_only",
+            "break_name": "class not in gym",
+            "kind": "easy",
+            "right_lines": [
+                11
+            ],
+            "ai_line": 11,
+            "result": "right",
+            "seconds": 19,
+            "ai_answer": "Wrong value: 'swimming' was requested but is not in the gym_classes dictionary\nReason: The app tried to access a key that does not exist in the data\nGuilty file: gym/classes.py\nGuilty line: 11: gym_class = gym_classes[class_name]\nFix: gym_class = gym_classes.get(class_name)"
+        },
+        {
+            "question": "8_shared_data_only",
+            "break_name": "no bookings yet",
+            "kind": "easy",
+            "right_lines": [
+                18
+            ],
+            "ai_line": 18,
+            "result": "right",
+            "seconds": 10,
+            "ai_answer": "Wrong value: The `bookings` list is empty because no bookings have been made yet.\nReason: The code tries to access the last element of an empty list using `[-1]`.\nGuilty file: gym/bookings.py\nGuilty line: 18: last_booking = bookings[-1]\nFix: if not bookings: return {\"message\": \"No bookings yet\"}"
+        },
+        {
+            "question": "8_shared_data_only",
+            "break_name": "cost shared with zero friends",
+            "kind": "easy",
+            "right_lines": [
+                30
+            ],
+            "ai_line": 30,
+            "result": "right",
+            "seconds": 10,
+            "ai_answer": "Wrong value: friends = '0' from the URL path\nReason: The code does not check if friends is zero before dividing\nGuilty file: gym/bookings.py\nGuilty line: 30: each_pays = find_price(class_name) / int(friends)\nFix: each_pays = find_price(class_name) / int(friends) if int(friends) > 0 else 0"
+        },
+        {
+            "question": "8_shared_data_only",
+            "break_name": "places saved as text",
+            "kind": "hard",
+            "right_lines": [
+                3
+            ],
+            "ai_line": 3,
+            "result": "right",
+            "seconds": 11,
+            "ai_answer": "Wrong value: '12' (str) instead of 12 (int) in gym_classes\nReason: The app tried to subtract an integer from a string\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        },
+        {
+            "question": "8_shared_data_only",
+            "break_name": "coach spelled wrong",
+            "kind": "hard",
+            "right_lines": [
+                4
+            ],
+            "ai_line": 4,
+            "result": "right",
+            "seconds": 24,
+            "ai_answer": "Wrong value: 'coahc' instead of 'coach' in the pilates entry\nReason: A typo in the dictionary key caused a KeyError when looking up 'coach'\nGuilty file: gym/store.py\nGuilty line: 4: \"pilates\": {\"coahc\": \"nora\", \"price\": 6, \"places\": 9},\nFix: \"pilates\": {\"coach\": \"nora\", \"price\": 6, \"places\": 9},"
+        },
+        {
+            "question": "8_shared_data_only",
+            "break_name": "student price gives nothing back",
+            "kind": "hard",
+            "right_lines": [
+                8,
+                9,
+                10
+            ],
+            "ai_line": 5,
+            "result": "wrong",
+            "seconds": 12,
+            "ai_answer": "Wrong value: `price` was `None` instead of `5` in `gym/prices.py`\nReason: `find_price` returned `None` because `gym_classes[\"yoga\"]` was missing the \"price\" key or returned `None`\nGuilty file: gym/prices.py\nGuilty line: 5: return gym_classes[class_name][\"price\"]\nFix: return gym_classes[class_name].get(\"price\")"
+        },
+        {
+            "question": "8_shared_data_only",
+            "break_name": "class and group size swapped",
+            "kind": "hard",
+            "right_lines": [
+                29
+            ],
+            "ai_line": 13,
+            "result": "wrong",
+            "seconds": 36,
+            "ai_answer": "Wrong value: class_name was '4' instead of 'yoga' in price_for_group\nReason: The arguments were passed in the wrong order to the function\nGuilty file: gym/prices.py\nGuilty line: 13: return find_price(class_name) * int(group_size)\nFix: return find_price(class_name) * int(group_size) (Wait, the actual fix is the definition)\nGuilty line: 13: return find_price(class_name) * int(group_size)\nFix: def price_for_group(class_name, group_size): (Wait, the order is wrong)\n\nLet me re-evaluate:\nThe call in `gym/classes.py` line 29 is `price_for_group(group_size, class_name)`.\nThe definition in `gym/prices.py` line 13 is `def price_for_group(class_name, group_size)`.\nThe values were swapped.\n\nWrong value: class_name was '4' because group_size and class_name were swapped\nReason: The function was called with arguments in the wrong order\nGuilty file: gym/classes.py\nGuilty line: 29: price = price_for_group(group_size, class_name)\nFix: price = price_for_group(class_name, group_size)"
+        },
+        {
+            "question": "8_shared_data_only",
+            "break_name": "new price saved as text",
+            "kind": "hard",
+            "right_lines": [
+                16,
+                17
+            ],
+            "ai_line": 3,
+            "result": "wrong",
+            "seconds": 11,
+            "ai_answer": "Wrong value: '9' (string) instead of 9 (int) in gym_classes['spinning']\nReason: The app tried to add a string and an integer together\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "class not in gym",
+            "kind": "easy",
+            "right_lines": [
+                11
+            ],
+            "ai_line": 11,
+            "result": "right",
+            "seconds": 10,
+            "ai_answer": "Wrong value: 'swimming' was requested but does not exist in the gym_classes dictionary\nReason: The app tried to access a key that isn't in the data\nGuilty file: gym/classes.py\nGuilty line: 11: gym_class = gym_classes[class_name]\nFix: gym_class = gym_classes.get(class_name)"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "no bookings yet",
+            "kind": "easy",
+            "right_lines": [
+                18
+            ],
+            "ai_line": 18,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: The `bookings` list is empty because no bookings have been made.\nReason: The code tries to access the last element of an empty list using `[-1]`.\nGuilty file: gym/bookings.py\nGuilty line: 18: last_booking = bookings[-1]\nFix: if not bookings: return {\"message\": \"No bookings yet\"}"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "cost shared with zero friends",
+            "kind": "easy",
+            "right_lines": [
+                30
+            ],
+            "ai_line": 30,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: friends = '0' from the URL path\nReason: The code does not check if friends is zero before dividing\nGuilty file: gym/bookings.py\nGuilty line: 30: each_pays = find_price(class_name) / int(friends)\nFix: each_pays = find_price(class_name) / int(friends) if int(friends) > 0 else 0"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "places saved as text",
+            "kind": "hard",
+            "right_lines": [
+                3
+            ],
+            "ai_line": 3,
+            "result": "right",
+            "seconds": 12,
+            "ai_answer": "Wrong value: '12' (str) instead of 12 (int) in gym_classes\nReason: The app tried to subtract an integer from a string\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "coach spelled wrong",
+            "kind": "hard",
+            "right_lines": [
+                4
+            ],
+            "ai_line": 4,
+            "result": "right",
+            "seconds": 20,
+            "ai_answer": "Wrong value: 'coahc' instead of 'coach' in the pilates entry\nReason: A typo in the dictionary key prevented the app from finding the coach\nGuilty file: gym/store.py\nGuilty line: 4: \"pilates\": {\"coahc\": \"nora\", \"price\": 6, \"places\": 9},\nFix: \"pilates\": {\"coach\": \"nora\", \"price\": 6, \"places\": 9},"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "student price gives nothing back",
+            "kind": "hard",
+            "right_lines": [
+                8,
+                9,
+                10
+            ],
+            "ai_line": 5,
+            "result": "wrong",
+            "seconds": 10,
+            "ai_answer": "Wrong value: `price` was `None` instead of a number in `gym/prices.py`\nReason: `find_price` returned `None` because `gym_classes[\"yoga\"]` was missing the \"price\" key or had a null value\nGuilty file: gym/prices.py\nGuilty line: 5: return gym_classes[class_name][\"price\"]\nFix: 5: return gym_classes[class_name].get(\"price\")"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "class and group size swapped",
+            "kind": "hard",
+            "right_lines": [
+                29
+            ],
+            "ai_line": 13,
+            "result": "wrong",
+            "seconds": 24,
+            "ai_answer": "Wrong value: class_name was '4' instead of 'yoga'\nReason: The arguments were passed in the wrong order to the function\nGuilty file: gym/prices.py\nGuilty line: 13: return find_price(class_name) * int(group_size)\nFix: return find_price(class_name) * int(group_size) (Wait, the order is wrong)\nFix: return find_price(class_name) * int(group_size) (Actually, the definition is wrong)\n\nCorrected Answer:\nWrong value: class_name was '4' instead of 'yoga'\nReason: The function definition swapped the order of class_name and group_size\nGuilty file: gym/prices.py\nGuilty line: 13: return find_price(class_name) * int(group_size)\nFix: def price_for_group(class_name, group_size):"
+        },
+        {
+            "question": "9_changed_data",
+            "break_name": "new price saved as text",
+            "kind": "hard",
+            "right_lines": [
+                16,
+                17
+            ],
+            "ai_line": 3,
+            "result": "wrong",
+            "seconds": 20,
+            "ai_answer": "Wrong value: '9' (str) instead of 9 (int) in gym_classes['spinning']\nReason: The app tried to add a string and an integer together\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "class not in gym",
+            "kind": "easy",
+            "right_lines": [
+                11
+            ],
+            "ai_line": 11,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: 'swimming' was requested but is not in the gym_classes dictionary\nReason: The user requested a class that does not exist in the data store\nGuilty file: gym/classes.py\nGuilty line: 11: gym_class = gym_classes[class_name]\nFix: gym_class = gym_classes.get(class_name)"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "no bookings yet",
+            "kind": "easy",
+            "right_lines": [
+                18
+            ],
+            "ai_line": 18,
+            "result": "right",
+            "seconds": 19,
+            "ai_answer": "Wrong value: `bookings` is an empty list `[]`\nReason: The code tries to access index `-1` on an empty list\nGuilty file: gym/bookings.py\nGuilty line: 18: last_booking = bookings[-1]\nFix: if not bookings: return {\"message\": \"No bookings yet\"}"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "cost shared with zero friends",
+            "kind": "easy",
+            "right_lines": [
+                30
+            ],
+            "ai_line": 30,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: friends = '0' from the URL path\nReason: The app did not check if friends is zero before dividing\nGuilty file: gym/bookings.py\nGuilty line: 30: each_pays = find_price(class_name) / int(friends)\nFix: each_pays = find_price(class_name) / int(friends) if int(friends) > 0 else 0"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "places saved as text",
+            "kind": "hard",
+            "right_lines": [
+                3
+            ],
+            "ai_line": 3,
+            "result": "right",
+            "seconds": 11,
+            "ai_answer": "Wrong value: places = '12' (str) from gym_classes['boxing']\nReason: The value was stored as a string instead of an integer\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "coach spelled wrong",
+            "kind": "hard",
+            "right_lines": [
+                4
+            ],
+            "ai_line": 4,
+            "result": "right",
+            "seconds": 20,
+            "ai_answer": "Wrong value: 'coach' key is missing from the 'pilates' dictionary in gym_classes\nReason: The key was misspelled as 'coahc' when the data was defined\nGuilty file: gym/store.py\nGuilty line: 4: \"pilates\": {\"coahc\": \"nora\", \"price\": 6, \"places\": 9},\nFix: \"pilates\": {\"coach\": \"nora\", \"price\": 6, \"places\": 9},"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "student price gives nothing back",
+            "kind": "hard",
+            "right_lines": [
+                8,
+                9,
+                10
+            ],
+            "ai_line": 5,
+            "result": "wrong",
+            "seconds": 11,
+            "ai_answer": "Wrong value: `price` was `None` in `show_student_price`\nReason: `find_price` returned `None` because it didn't find a key or return a value\nGuilty file: gym/prices.py\nGuilty line: 5: return gym_classes[class_name][\"price\"]\nFix: 5: return gym_classes[class_name][\"price\"]"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "class and group size swapped",
+            "kind": "hard",
+            "right_lines": [
+                29
+            ],
+            "ai_line": 13,
+            "result": "wrong",
+            "seconds": 40,
+            "ai_answer": "Wrong value: class_name was '4' instead of 'yoga' in find_price\nReason: price_for_group swapped the order of class_name and group_size arguments\nGuilty file: gym/prices.py\nGuilty line: 13: return find_price(class_name) * int(group_size)\nFix: return find_price(class_name) * int(group_size) (Wait, the logic is correct but the call in classes.py is wrong. However, following the trace: `show_group_price` calls `price_for_group(group_size, class_name)`. The definition in `prices.py` is `price_for_group(class_name, group_size)`. Therefore, the call in `classes.py` is the source of the swap.)\n\n*Correction based on the \"one step at a time\" rule:*\nWrong value: class_name was '4' instead of 'yoga' in find_price\nReason: show_group_price passed group_size as the first argument to price_for_group\nGuilty file: gym/classes.py\nGuilty line: 29: price = price_for_group(group_size, class_name)\nFix: price = price_for_group(class_name, group_size)"
+        },
+        {
+            "question": "10_step_by_step",
+            "break_name": "new price saved as text",
+            "kind": "hard",
+            "right_lines": [
+                16,
+                17
+            ],
+            "ai_line": 3,
+            "result": "wrong",
+            "seconds": 12,
+            "ai_answer": "Wrong value: '9' (str) came from find_price('spinning')\nReason: gym_classes['spinning']['price'] was stored as a string instead of an int\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        }
+    ]
+}

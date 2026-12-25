@@ -81,3 +81,39 @@
 - fix: file name now has millionth part of second also
 - result: new test breaks app 20 times quickly, all 20 files are saved
 - also: make_breaks.py does not need to wait between breaks now. 24 breaks took 28 seconds before, now about 1 second
+
+## 11. app with many files did not work
+
+- what broke: investigator stopped with error when app had folders, because it looked for users.py and real place was app/routes/users.py
+- why: shop and library are one file each, so i never saw this problem
+- fix: new file app_files.py starts from file that broke and main file, then follows imports. recorder now saves folder in file name too
+- also: made small gym app with 6 files and 8 breaks. ai must name right file and right line
+- result: first try got 6 out of 8, simple rules got 3
+- also: one file apps still send exactly same text to ai, so final exam score is still valid
+
+## 12. my ideas did not help much, until ai could think first
+
+- what broke: both wrong answers blamed same line, boxing places "12". it is real mistake, but not reason for these two errors
+- idea 1: told ai to look only at item from address. score went down from 6 to 4
+- idea 2: showed ai shared data as it was when app broke, because code still says 7 but real price was already '9'. no gain alone
+- idea 3 and 4: more rules in question. no gain
+- what i noticed: ai gave wrong line, then wrote "wait", checked again and found right one. it was answering before thinking
+- fix: ai now writes four short steps first, then answer
+- result: steps with shared data got 7 out of 8. steps without shared data got 5. shared data without steps got 6. so both together look best
+- still wrong: function without return line. ai wrote that yoga price is 5, and still said function gave back nothing
+- be careful: only 8 breaks and i changed question while looking at them, so this is practice, not exam. next test must be app i did not write
+
+## 13. test itself had problems
+
+- what broke: ai got stuck in one answer and kept writing "wait" again and again. test ran more than 15 minutes, and all answers were lost when i stopped it
+- fix: answer has maximum length now, and results are saved after each answer
+- also: if ai corrects itself, last answer counts now. i checked all old results with this rule. question 8 and question 10 go from 5 to 6, one practice run of question 3 goes from 11 to 12, final exam stays 12 out of 12
+
+## 14. same test gave different score
+
+- what broke: i ran question 11 three times. scores were 7, 7 and 6 out of 8. new price saved as text was right two times and wrong one time
+- why: randomness is off, but answers still change a little. my guess is because two tests were running at same time
+- what it means: difference of one break can be luck. most of my questions ran only one time, so 5, 6 and 7 are close to each other
+- fix: readme now shows all three scores, not only best one
+- next: final exam also ran only one time, so i must run it again
+- be careful: seconds in results of 08-17, 08-34 and 08-40 are too high, because two tests were running at same time. alone it takes about 25 seconds for one answer

@@ -4,7 +4,7 @@ import sys
 import time
 from datetime import datetime
 
-from investigator import ask_ai, best_question, model_name, read_incident, thinking_level
+from investigator import ask_ai, best_question, many_files_question, model_name, read_incident, thinking_level
 
 # old question is here too, to see how much better new one is
 questions_to_test = ["1_current", best_question]
@@ -13,6 +13,16 @@ questions_to_test = ["1_current", best_question]
 exam_file = "answer_sheet.json"
 if len(sys.argv) > 1:
     exam_file = sys.argv[1]
+if exam_file == "many_files.json":
+    questions_to_test = [many_files_question]
+
+
+# ai can correct itself, so its last answer is one that counts
+def find_last_answer(ai_answer, words):
+    start = ai_answer.lower().rfind(words)
+    if start == -1:
+        return ""
+    return ai_answer[start:].splitlines()[0]
 
 
 # finds first number after given words
@@ -34,6 +44,12 @@ def find_line_number(text, words_before):
     return int(digits)
 
 
+# app with many files needs right file and right line, other apps need only right line
+def is_right(text, line_number, case):
+    right_file = case.get("right_file", "")
+    return right_file in text and line_number in case["right_lines"]
+
+
 # finds newest saved break for one address in one app
 def find_incident(app_file, address):
     newest_match = "not found"
@@ -41,7 +57,7 @@ def find_incident(app_file, address):
         if incident_name.endswith(".json"):
             with open("incidents/" + incident_name) as incident_file:
                 incident = json.load(incident_file)
-            if incident.get("app_file") == app_file and incident["address"] == address:
+            if incident.get("main_file", incident.get("app_file")) == app_file and incident["address"] == address:
                 newest_match = incident_name
     return newest_match
 
@@ -66,11 +82,14 @@ for case in answer_sheet:
     clues = read_incident(incident_name)
     all_clues.append(clues)
     how_many[case["kind"]] = how_many[case["kind"]] + 1
-    if find_line_number(clues["where_it_broke"], "line") in case["right_lines"]:
+    if is_right(clues["where_it_broke"], find_line_number(clues["where_it_broke"], "line"), case):
         rules_right[case["kind"]] = rules_right[case["kind"]] + 1
 
 ai_right = {}
 saved_answers = []
+
+os.makedirs("results", exist_ok=True)
+result_file_name = "results/" + datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".json"
 
 for question_name in questions_to_test:
     print("question:", question_name)
@@ -81,10 +100,10 @@ for question_name in questions_to_test:
         start_time = time.time()
         ai_answer = ask_ai(all_clues[case_number], question_name)
         seconds_taken = round(time.time() - start_time)
-        ai_line = find_line_number(ai_answer, "guilty line")
+        ai_line = find_line_number(find_last_answer(ai_answer, "guilty line"), "guilty line")
 
         result = "wrong"
-        if ai_line in case["right_lines"]:
+        if is_right(find_last_answer(ai_answer, "guilty file"), ai_line, case):
             result = "right"
             ai_right[question_name][case["kind"]] = ai_right[question_name][case["kind"]] + 1
 
@@ -99,13 +118,10 @@ for question_name in questions_to_test:
             "seconds": seconds_taken,
             "ai_answer": ai_answer,
         })
+        # saved after each answer, so nothing is lost if test is stopped in middle
+        with open(result_file_name, "w") as result_file:
+            json.dump({"exam": exam_file, "model": model_name, "thinking": thinking_level, "answers": saved_answers}, result_file, indent=4)
     print()
-
-# keep every answer, so wrong ones can be read later
-os.makedirs("results", exist_ok=True)
-result_file_name = "results/" + datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".json"
-with open(result_file_name, "w") as result_file:
-    json.dump({"exam": exam_file, "model": model_name, "thinking": thinking_level, "answers": saved_answers}, result_file, indent=4)
 
 print("full answers saved in", result_file_name)
 print()

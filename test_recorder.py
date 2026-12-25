@@ -11,6 +11,10 @@ little_app = FastAPI()
 watch_app(little_app)
 browser = TestClient(little_app, raise_server_exceptions=False)
 
+# shared data, app can change it while running
+snack_prices = {"tea": "10", "coffee": 4}
+api_key = "made-up-key-55"
+
 
 class Customer(BaseModel):
     name: str
@@ -54,6 +58,11 @@ def useful_clues():
     each_pays = 10 / 3
     event_day = "2026-12-25"
     return shipping_cost + price
+
+
+@little_app.get("/snack/{snack_name}")
+def snack_price(snack_name):
+    return snack_prices[snack_name] + 1
 
 
 # breaks app, reads every file recorder saved, then removes those test files
@@ -108,6 +117,18 @@ def test_phone_and_card_number_inside_note_are_hidden():
 def test_breaks_in_same_second_are_all_saved():
     saved_texts = break_app("/inside-error", 20)
     assert len(saved_texts) == 20
+
+
+def test_only_asked_item_of_shared_data_is_saved():
+    text = saved_text("/snack/tea")
+    assert "snack_prices['tea'] = '10'" in text
+    assert "coffee" not in text
+
+
+def test_private_shared_data_is_hidden():
+    text = saved_text("/snack/tea")
+    assert "api_key" in text
+    assert "made-up-key-55" not in text
 
 
 # hiding too much is also bad, ai needs these clues

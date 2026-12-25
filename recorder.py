@@ -1,3 +1,4 @@
+import inspect
 import json
 import os
 import re
@@ -79,20 +80,61 @@ def clean_text(text, private_values):
     return text
 
 
+def is_our_own_code(file_path):
+    return os.getcwd() in file_path and "site-packages" not in file_path
+
+
+# collects shared data of files that broke, because app can change it while running
+def collect_shared_values(error, address, private_values):
+    address_parts = address.split("/")
+    shared_values = []
+    names_done = []
+
+    step = error.__traceback__
+    while step is not None:
+        if is_our_own_code(step.tb_frame.f_code.co_filename):
+            for value_name, value in step.tb_frame.f_globals.items():
+                is_data = type(value) in [dict, list, str, int, float]
+                if not is_data or value_name.startswith("_") or value_name in names_done:
+                    continue
+                names_done.append(value_name)
+
+                asked_items = []
+                if type(value) is dict and not is_private(value_name):
+                    for item_name in value:
+                        if str(item_name) in address_parts:
+                            asked_items.append(item_name)
+
+                # address asks for one item, so save only that item
+                for item_name in asked_items:
+                    item = hide_private(str(item_name), value[item_name], private_values, 0)
+                    shared_values.append(value_name + "[" + repr(item_name) + "] = " + repr(item))
+
+                if len(asked_items) == 0:
+                    # first 10 are enough to see what is inside
+                    if type(value) is dict:
+                        value = dict(list(value.items())[:10])
+                    if type(value) is list:
+                        value = value[:10]
+                    shared_values.append(value_name + " = " + repr(hide_private(value_name, value, private_values, 0)))
+
+        step = step.tb_next
+
+    return shared_values
+
+
 # collects what was inside our own functions when app broke
-def collect_details(error):
-    project_folder = os.getcwd()
+def collect_details(error, private_values):
     app_file = "not found"
     found_values = []
-    private_values = []
 
     step = error.__traceback__
     while step is not None:
         function = step.tb_frame.f_code
-        our_own_code = project_folder in function.co_filename and ".venv" not in function.co_filename
 
-        if our_own_code:
-            app_file = os.path.basename(function.co_filename)
+        if is_our_own_code(function.co_filename):
+            # keeps folder in name too, like gym/store.py
+            app_file = os.path.relpath(function.co_filename)
             for value_name, value in step.tb_frame.f_locals.items():
                 name_text = "in " + function.co_name + ": " + value_name + " = "
                 if is_private(value_name):
@@ -110,7 +152,7 @@ def collect_details(error):
         # long values are cut, so file stays small
         saved_values.append(name_text + clean_text(value_text, private_values)[:200] + type_text)
 
-    return app_file, saved_values, private_values
+    return app_file, saved_values
 
 
 # runs by itself each time app breaks, saves that break as one file
@@ -118,13 +160,23 @@ def save_incident(request, error):
     # %f is millionth part of second, so two breaks do not get same file name
     time_now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
     error_text = "".join(traceback.format_exception(error))
-    app_file, saved_values, private_values = collect_details(error)
+
+    # private values found in any place are removed from every place
+    private_values = []
+    raw_shared_values = collect_shared_values(error, request.url.path, private_values)
+    app_file, saved_values = collect_details(error, private_values)
+
+    shared_values = []
+    for shared_value in raw_shared_values:
+        shared_values.append(clean_text(shared_value, private_values)[:300])
 
     incident = {
         "time": time_now,
         "address": clean_text(request.url.path, private_values),
         "app_file": app_file,
+        "main_file": request.app.state.main_file,
         "values": saved_values,
+        "shared_values": shared_values,
         "error_lines": clean_text(error_text, private_values).splitlines(),
     }
 
@@ -138,4 +190,6 @@ def save_incident(request, error):
 # any app can use this with one line: watch_app(my_app)
 def watch_app(app):
     os.makedirs("incidents", exist_ok=True)
+    # remembers which file called this function, other files of app are found from there
+    app.state.main_file = os.path.relpath(inspect.stack()[1].filename)
     app.add_exception_handler(Exception, save_incident)

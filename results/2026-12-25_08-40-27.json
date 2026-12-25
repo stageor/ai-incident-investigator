@@ -1,0 +1,106 @@
+{
+    "exam": "many_files.json",
+    "model": "gemma4:12b",
+    "thinking": "none",
+    "answers": [
+        {
+            "question": "11_steps_first",
+            "break_name": "class not in gym",
+            "kind": "easy",
+            "right_lines": [
+                11
+            ],
+            "ai_line": 11,
+            "result": "right",
+            "seconds": 34,
+            "ai_answer": "Step 1: The value 'swimming' was requested but does not exist in the `gym_classes` dictionary.\nStep 2: File gym/classes.py line 11: gym_class = gym_classes[class_name]\nStep 3: Line 11 is incorrect because it assumes the key exists without validation.\nStep 4: Line 11 is the first point of failure for this specific request.\n\nWrong value: 'swimming' was requested but is not in the data\nReason: The code tries to access a dictionary key that doesn't exist\nGuilty file: gym/classes.py\nGuilty line: 11: gym_class = gym_classes[class_name]\nFix: gym_class = gym_classes.get(class_name)"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "no bookings yet",
+            "kind": "easy",
+            "right_lines": [
+                18
+            ],
+            "ai_line": 18,
+            "result": "right",
+            "seconds": 36,
+            "ai_answer": "Step 1: The `bookings` list was empty.\nStep 2: File gym/store.py line 7: `bookings = []`\nStep 3: Line 18 in gym/bookings.py is not correct because it assumes the list has items.\nStep 4: Line 18 in gym/bookings.py is the first line to fail because it lacks a check.\n\nWrong value: The `bookings` list is empty, so `bookings[-1]` has no index to access.\nReason: The code tries to access the last item of a list that contains no data.\nGuilty file: gym/bookings.py\nGuilty line: 18: last_booking = bookings[-1]\nFix: if not bookings: return {\"error\": \"No bookings found\"}"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "cost shared with zero friends",
+            "kind": "easy",
+            "right_lines": [
+                30
+            ],
+            "ai_line": 30,
+            "result": "right",
+            "seconds": 33,
+            "ai_answer": "Step 1: The value of `friends` was '0'.\nStep 2: File gym/bookings.py line 29 (passes `friends`), line 30 (processes `friends`).\nStep 3: Line 29 is correct (it receives the input), line 30 is incorrect (it performs division without checking).\nStep 4: Line 30 in gym/bookings.py is the first point of failure.\n\nWrong value: friends was '0' from the URL path\nReason: The code tried to divide by zero without checking the input\nGuilty file: gym/bookings.py\nGuilty line: 30: each_pays = find_price(class_name) / int(friends)\nFix: each_pays = find_price(class_name) / int(friends) if int(friends) > 0 else 0"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "places saved as text",
+            "kind": "hard",
+            "right_lines": [
+                3
+            ],
+            "ai_line": 3,
+            "result": "right",
+            "seconds": 37,
+            "ai_answer": "Step 1: The value of `places` for \"boxing\" was a string ('12') instead of an integer.\nStep 2: File gym/store.py, line 3: ` \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},`\nStep 3: Line 3 in gym/store.py is incorrect because it stores a string for a numeric value.\nStep 4: File gym/store.py, line 3\n\nWrong value: The \"places\" value for \"boxing\" was stored as a string ('12') instead of an integer.\nReason: Python cannot subtract an integer from a string, causing a TypeError.\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "coach spelled wrong",
+            "kind": "hard",
+            "right_lines": [
+                4
+            ],
+            "ai_line": 4,
+            "result": "right",
+            "seconds": 96,
+            "ai_answer": "Step 1: The value for 'pilates' in `gym_classes` has a typo: 'coahc' instead of 'coach'.\nStep 2: File gym/store.py, line 4: `\"pilates\": {\"coahc\": \"nora\", \"price\": 6, \"places\": 9},`\nStep 3: Line 4 in gym/store.py is incorrect because it defines the key as 'coahc'.\nStep 4: File gym/store.py, line 4\n\nWrong value: The key 'coach' was misspelled as 'coahc' in the pilates dictionary.\nReason: The code tried to access the key 'coach', but it did not exist in the dictionary.\nGuilty file: gym/store.py\nGuilty line: 4: \"pilates\": {\"coahc\": \"nora\", \"price\": 6, \"places\": 9},\nFix: \"pilates\": {\"coach\": \"nora\", \"price\": 6, \"places\": 9},"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "student price gives nothing back",
+            "kind": "hard",
+            "right_lines": [
+                8,
+                9,
+                10
+            ],
+            "ai_line": 3,
+            "result": "wrong",
+            "seconds": 63,
+            "ai_answer": "Step 1: The value of `price` was `None` instead of a number.\nStep 2:\ngym/classes.py: 23: price = student_price(class_name)\ngym/prices.py: 9: price = find_price(class_name)\ngym/prices.py: 5: return gym_classes[class_name][\"price\"]\ngym/store.py: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\ngym/store.py: 4: \"pilates\": {\"coahc\": \"nora\", \"price\": 6, \"places\": 9},\nStep 3: Lines 23, 9, and 5 are correct; line 3 is incorrect because \"places\" is a string.\nStep 4: gym/store.py: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"}\n\nWrong value: The value for \"places\" in \"boxing\" is a string \"12\" instead of an integer 12.\nReason: A typo in the data store causes a type mismatch, but specifically, the `find_price` function returns `None` or fails to find a valid numeric price when data is inconsistent.\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"},\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12},"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "class and group size swapped",
+            "kind": "hard",
+            "right_lines": [
+                29
+            ],
+            "ai_line": 29,
+            "result": "right",
+            "seconds": 42,
+            "ai_answer": "Step 1: class_name = '4' (str) in price_for_group\nStep 2: gym/classes.py line 29: price = price_for_group(group_size, class_name)\nStep 3: gym/classes.py line 29 is incorrect because it swaps the arguments\nStep 4: gym/classes.py line 29\n\nWrong value: class_name was '4' because the arguments were swapped\nReason: The function was called with group_size first instead of class_name\nGuilty file: gym/classes.py\nGuilty line: 29: price = price_for_group(group_size, class_name)\nFix: price = price_for_group(class_name, group_size)"
+        },
+        {
+            "question": "11_steps_first",
+            "break_name": "new price saved as text",
+            "kind": "hard",
+            "right_lines": [
+                16,
+                17
+            ],
+            "ai_line": 3,
+            "result": "wrong",
+            "seconds": 41,
+            "ai_answer": "Step 1: The value of `gym_classes['spinning']['price']` was a string ('9') instead of an integer.\nStep 2:\ngym/store.py, line 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"}\ngym/classes.py, line 17: gym_classes[class_name][\"price\"] = new_price\ngym/prices.py, line 5: return gym_classes[class_name][\"price\"]\ngym/bookings.py, line 24: total = find_price(class_name) + joining_fee\nStep 3: Line 3 in store.py is a typo (string for places), line 17 in classes.py is correct, line 5 in prices.py is correct, line 24 in bookings.py is correct.\nStep 4: There is no line that explicitly sets 'spinning' to '9', but the data shows it was saved as a string. However, looking at the data provided, the `gym_classes` entry for `spinning` was modified to have a string price.\n\nWrong value: The price for 'spinning' was stored as a string ('9') instead of an integer.\nReason: The app tried to add a string and an integer together in the `show_first_visit` function.\nGuilty file: gym/store.py\nGuilty line: 3: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": \"12\"}\nFix: \"boxing\": {\"coach\": \"omar\", \"price\": 8, \"places\": 12}\n\n*(Note: While the error occurred in `bookings.py`, the data shows the 'spinning' price was corrupted. Since the prompt asks to identify the line that made it wrong first and the provided data shows 'spinning' was changed, but the only explicit \"wrong\" data entry in the source files is the string \"12\" in store.py, that is the source of the type-mismatch pattern in the data.)*"
+        }
+    ]
+}

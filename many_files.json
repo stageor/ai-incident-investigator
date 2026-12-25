@@ -1,0 +1,82 @@
+[
+    {
+        "break_name": "class not in gym",
+        "kind": "easy",
+        "app_file": "gym/main.py",
+        "open_first": [],
+        "address": "/class/swimming",
+        "right_file": "gym/classes.py",
+        "right_lines": [11],
+        "right_reason": "app never checks if gym has class before looking it up"
+    },
+    {
+        "break_name": "no bookings yet",
+        "kind": "easy",
+        "app_file": "gym/main.py",
+        "open_first": [],
+        "address": "/last-booking",
+        "right_file": "gym/bookings.py",
+        "right_lines": [18],
+        "right_reason": "app takes last booking without checking if list is empty"
+    },
+    {
+        "break_name": "cost shared with zero friends",
+        "kind": "easy",
+        "app_file": "gym/main.py",
+        "open_first": [],
+        "address": "/share-cost/yoga/0",
+        "right_file": "gym/bookings.py",
+        "right_lines": [30],
+        "right_reason": "app never checks if number of friends is zero before dividing"
+    },
+    {
+        "break_name": "places saved as text",
+        "kind": "hard",
+        "app_file": "gym/main.py",
+        "open_first": [],
+        "address": "/places-left/boxing",
+        "right_file": "gym/store.py",
+        "right_lines": [3],
+        "right_reason": "places for boxing are saved as text, for other classes they are numbers"
+    },
+    {
+        "break_name": "coach spelled wrong",
+        "kind": "hard",
+        "app_file": "gym/main.py",
+        "open_first": [],
+        "address": "/coach/pilates",
+        "right_file": "gym/store.py",
+        "right_lines": [4],
+        "right_reason": "word coach is spelled wrong for pilates"
+    },
+    {
+        "break_name": "student price gives nothing back",
+        "kind": "hard",
+        "app_file": "gym/main.py",
+        "open_first": [],
+        "address": "/student-price/yoga",
+        "right_file": "gym/prices.py",
+        "right_lines": [8, 9, 10],
+        "right_reason": "function counts lower price but never returns it"
+    },
+    {
+        "break_name": "class and group size swapped",
+        "kind": "hard",
+        "app_file": "gym/main.py",
+        "open_first": [],
+        "address": "/group-price/yoga/4",
+        "right_file": "gym/classes.py",
+        "right_lines": [29],
+        "right_reason": "two values are given in wrong order"
+    },
+    {
+        "break_name": "new price saved as text",
+        "kind": "hard",
+        "app_file": "gym/main.py",
+        "open_first": ["/change-price/spinning/9"],
+        "address": "/first-visit/spinning",
+        "right_file": "gym/classes.py",
+        "right_lines": [16, 17],
+        "right_reason": "new price comes from web address as text and is saved without turning it into number"
+    }
+]

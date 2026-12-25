@@ -35,13 +35,25 @@ The fixes are weaker than the lines. When all 12 suggested fixes were put into t
 
 On the 12 practice breaks used while building it, the final version found 11 of 12. One answer takes about 9 seconds on a MacBook Air with 24 GB of memory.
 
+### Apps with many files
+
+A small gym app, split into 6 files, was used to teach the Investigator to work across files. Here it must name the right file and the right line. This is practice, not an exam: the question to the model was improved while looking at these 8 breaks.
+
+| Practice, 8 breaks in 6 files | Easy | Hard | Total |
+|---|---|---|---|
+| Simple rules, no AI | 3 of 3 | 0 of 5 | 3 of 8 |
+| First question to the model, one run | 3 of 3 | 3 of 5 | 6 of 8 |
+| **Final version, three runs** | **3, 3 and 3 of 3** | **4, 4 and 3 of 5** | **7, 7 and 6 of 8** |
+
+The model does not always give the same answer to the same question, so a difference of one break can be luck. The gain over the first question is small and not proven yet. It always misses a function that forgets to return its result. One answer takes about 25 seconds.
+
 ## How it works
 
 ```mermaid
 flowchart TD
     A[App breaks] --> B[recorder.py saves the error and the values]
-    B --> C[investigator.py keeps only the lines that matter]
-    C --> D[Local model reads them with the app code]
+    B --> C[app_files.py finds the files of the app]
+    C --> D[investigator.py asks the local model]
     D --> E[Guilty line, reason and fix]
 ```
 
@@ -76,19 +88,26 @@ python3 -m venv .venv
 .venv/bin/python score.py final_exam.json
 ```
 
-5. Investigate only the newest break:
+5. Do the same with the gym app, which has many files:
+
+```
+.venv/bin/python make_breaks.py many_files.json
+.venv/bin/python score.py many_files.json
+```
+
+6. Investigate only the newest break:
 
 ```
 .venv/bin/python investigator.py
 ```
 
-6. Check which suggested fixes work:
+7. Check which suggested fixes work:
 
 ```
 .venv/bin/python check_fixes.py
 ```
 
-7. Run the tests:
+8. Run the tests:
 
 ```
 .venv/bin/python -m pytest
@@ -100,17 +119,18 @@ python3 -m venv .venv
 - **Regressions:** one better question fixed two answers and broke another, so every change is now tested on all breaks, not only the failed ones.
 - **Change one thing at a time:** comparing questions that differ in only one way showed that one clear rule raised the practice score from 8 to 11 of 12.
 - **Evidence:** without the saved values, the model gave advice that would charge a customer 102 instead of 12.
-
+- **Think first, answer second:** on the gym app, five new questions did not beat the first one. The best scores came from two things together: the model writes four short steps before its answer, and it sees the shared data as it was when the app broke.
+- **Run it more than once:** the same test gave 7, 7 and 6 of 8, so one run is not enough to trust a small difference.
 - **Privacy:** hiding a value by its name was not enough. The same password was also in the page address and in the error message. The old recorder failed 5 of the 6 privacy tests, and the new one passes all 6.
 
 The full story, with the failures, is in [notes.md](notes.md).
 
 ## Limits
 
-- It is tested on two small apps, each under 130 lines, with breaks written for the test. Real apps will be harder.
+- It is tested on three small apps, each under 130 lines, with breaks written for the test. Real apps will be harder.
 - The score checks the guilty line, not the fix. 3 of the 12 fixes did not work.
 - The live page replays saved answers from a real run, because the model runs on a laptop.
-- The whole app is sent to the model each time, so a big app would not fit.
+- Only about 9,000 letters of code are sent for an app with many files. Files that do not fit are left out, and their names are printed.
 - The recorder hides passwords, emails, phone numbers and card numbers, but not people's names. It can miss private data that has an unusual name and an unusual shape.
 
 ## Files
@@ -118,14 +138,17 @@ The full story, with the failures, is in [notes.md](notes.md).
 | File | What it does |
 |---|---|
 | `recorder.py` | Saves each break with its error and values |
+| `app_files.py` | Finds all files that the app uses |
 | `investigator.py` | Asks the model for the guilty line |
 | `test_recorder.py` | Checks that private values are hidden, useful clues stay and no break is lost |
+| `test_app_files.py` | Checks that the right files are found |
 | `score.py` | Marks the answers against the answer sheet |
 | `make_breaks.py` | Breaks the apps on purpose |
 | `check_fixes.py` | Puts each suggested fix into the app and tests it |
 | `make_demo.py` and `docs/` | Build and hold the live page |
 | `practice_shop.py` and `answer_sheet.json` | Practice app and its right answers |
 | `library.py` and `final_exam.json` | Final exam app and its right answers |
+| `gym/` and `many_files.json` | Practice app with many files and its right answers |
 | `questions/` | Each version of the question to the model |
 | `results/` | Every answer the model gave |
 | `notes.md` | What broke and how I fixed it |

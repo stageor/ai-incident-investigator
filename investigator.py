@@ -3,6 +3,8 @@ import os
 
 from openai import OpenAI
 
+from app_files import find_app_files, read_app_code
+
 model_name = "gemma4:12b"
 
 # none is fast, high thinks longest before answer
@@ -10,6 +12,7 @@ thinking_level = "none"
 
 # questions are saved in questions folder
 best_question = "4_with_values"
+many_files_question = "11_steps_first"
 
 # ai runs on this laptop, so no real key is needed
 local_ai = OpenAI(base_url="http://localhost:11434/v1", api_key="not-needed")
@@ -35,31 +38,32 @@ def read_incident(incident_name):
     if len(values) == 0:
         values = ["no values were saved"]
 
+    shared_values = incident.get("shared_values", [])
+    if len(shared_values) == 0:
+        shared_values = ["no shared data was saved"]
+
+    # old saved breaks have no main file, so use file that broke
+    main_file = incident.get("main_file", app_file)
+
     clues = {
-        "app_file": app_file,
+        "app_files": find_app_files(app_file, main_file),
         "address": incident["address"],
         "where_it_broke": where_it_broke,
         "code_that_broke": code_that_broke,
         "what_went_wrong": error_lines[-1],
         "values": "\n".join(values),
+        "shared_values": "\n".join(shared_values),
     }
     return clues
-
-
-def read_app_code(app_file):
-    with open(app_file) as code_file:
-        code_lines = code_file.read().splitlines()
-
-    # put number before each line, so ai can say exact line
-    numbered_code = ""
-    for line_number in range(len(code_lines)):
-        numbered_code = numbered_code + str(line_number + 1) + ": " + code_lines[line_number] + "\n"
-    return numbered_code
 
 
 def ask_ai(clues, question_name):
     with open("questions/" + question_name + ".txt") as question_file:
         question = question_file.read()
+
+    app_code, left_out = read_app_code(clues["app_files"])
+    if len(left_out) > 0:
+        print("these files did not fit:", ", ".join(left_out))
 
     # put real details in place of capital words
     question = question.replace("ADDRESS", clues["address"])
@@ -67,13 +71,16 @@ def ask_ai(clues, question_name):
     question = question.replace("CODE_THAT_BROKE", clues["code_that_broke"])
     question = question.replace("WHAT_WENT_WRONG", clues["what_went_wrong"])
     question = question.replace("SAVED_VALUES", clues["values"])
-    question = question.replace("APP_CODE", read_app_code(clues["app_file"]))
+    question = question.replace("SHARED_VALUES", clues["shared_values"])
+    question = question.replace("APP_CODE", app_code)
 
     answer = local_ai.chat.completions.create(
         model=model_name,
         reasoning_effort=thinking_level,
         # zero means same question should get same answer each time
         temperature=0,
+        # stops answer that never ends, normal answer is much shorter
+        max_tokens=800,
         messages=[{"role": "user", "content": question}],
     )
     answer_text = answer.choices[0].message.content
@@ -89,7 +96,12 @@ if __name__ == "__main__":
     newest_file = incident_files[-1]
     clues = read_incident(newest_file)
 
+    question_name = best_question
+    if len(clues["app_files"]) > 1:
+        question_name = many_files_question
+
     print("incident file:  ", newest_file)
+    print("files in app:   ", ", ".join(clues["app_files"]))
     print("address opened: ", clues["address"])
     print("where it broke: ", clues["where_it_broke"])
     print("code that broke:", clues["code_that_broke"])
@@ -97,4 +109,4 @@ if __name__ == "__main__":
     print()
     print("asking ai, please wait...")
     print()
-    print(ask_ai(clues, best_question))
+    print(ask_ai(clues, question_name))
