@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Incident Investigator</title>
+<meta name="description" content="An app just broke. Find the guilty line, then compare your guess with the AI Incident Investigator.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d0f'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' fill='%23f3f4f6' text-anchor='middle'%3ESG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #14181c; --soft: #5b636b; --rule: #e3e7ea; --mist: #f4f6f7;
+  --broke: #9a3f1b; --broke-soft: #fbeee7;
+  --show: "Spectral", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --edge: 2rem;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: #fff; font: 400 17px/1.6 var(--sans); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { max-width: 84rem; margin: 0 auto; padding: 0 var(--edge); }
+
+.top { border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1.05rem; padding-bottom: 1.05rem; }
+.top a { text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.brand { font: 300 19px/1.3 var(--show); letter-spacing: -0.01em; }
+.top nav { font-size: 15px; }
+
+.intro { padding-top: 3.4rem; padding-bottom: 3rem; }
+h1 { font: 300 clamp(32px, 4.3vw, 60px)/1.08 var(--show); letter-spacing: -0.03em; margin: 0 0 1.2rem; }
+h1 span { display: block; }
+.intro p { margin: 0; max-width: 46rem; text-wrap: pretty; }
+
+.stage { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; padding-bottom: 6rem; }
+.pick h2, .numbers h2 { font: 300 27px/1.2 var(--show); letter-spacing: -0.015em; margin: 0 0 1rem; }
+.pick-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.pick-list button { display: block; width: 100%; padding: 0.8rem 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--soft); font: 400 15px/1.45 var(--sans); text-align: left; cursor: pointer; }
+.pick-list button:hover { color: var(--ink); }
+.pick-list button[aria-current="true"] { color: var(--ink); font-weight: 600; }
+.pick-select { display: none; }
+
+.facts { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0 0 1.6rem; font-size: 15px; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; font: 400 14px/1.65 var(--mono); overflow-wrap: anywhere; }
+.story { font: 300 27px/1.25 var(--show); letter-spacing: -0.015em; margin: 0 0 1.4rem; }
+
+.code-title { display: flex; justify-content: space-between; gap: 1rem; font-size: 14px; color: var(--soft); margin: 0 0 0.5rem; }
+.code { position: relative; height: 27rem; overflow: auto; border: 1px solid var(--rule); border-radius: 10px; font: 400 13.5px/1.75 var(--mono); }
+.code-inner { width: max-content; min-width: 100%; padding: 0.6rem 0; }
+.line { display: flex; padding-right: 1.2rem; white-space: pre; cursor: pointer; }
+.line .no { flex: none; width: 3.6em; padding-right: 1.2em; text-align: right; color: #8b939a; user-select: none; }
+.line .tag { font: 500 12.5px/1.9 var(--sans); margin-left: 1.6rem; }
+.line:hover { background: var(--mist); }
+.line.active { box-shadow: inset 0 0 0 1px #aab2b9; }
+.line.guess { background: #e6eaed; }
+.line.broke { background: var(--broke-soft); }
+.line.broke .no, .line.broke .tag { color: var(--broke); }
+.line.guilty, .line.guilty:hover { background: var(--ink); color: #fff; }
+.line.guilty .no, .line.guilty .tag { color: #c3cad0; }
+
+.ask { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem 1.4rem; margin-top: 1.4rem; }
+.ask button { border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 500 16px/1 var(--sans); padding: 0.95rem 1.6rem; cursor: pointer; }
+.ask button:hover { background: #333a41; }
+.ask p { margin: 0; font-size: 15px; color: var(--soft); }
+
+.answer { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); }
+.answer h3 { font: 300 27px/1.25 var(--show); letter-spacing: -0.015em; margin: 0 0 0.3rem; }
+.answer .verdict { margin: 0 0 1.4rem; }
+.answer dl { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.8rem 1rem; margin: 0; }
+.answer dt { color: var(--soft); font-size: 15px; padding-top: 1px; }
+.answer dd { margin: 0; overflow-wrap: anywhere; }
+code { font: 400 0.88em/1.6 var(--mono); }
+.answer .saved { font-size: 14px; color: var(--soft); margin: 1.4rem 0 0; }
+
+.numbers { border-top: 1px solid var(--rule); padding: 5rem 0 6rem; }
+.numbers .wrap { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; }
+.numbers table { border-collapse: collapse; width: 100%; max-width: 40rem; }
+.numbers th, .numbers td { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--rule); text-align: left; font-weight: 400; }
+.numbers thead th { color: var(--soft); font-size: 15px; }
+.numbers tbody tr:last-child > * { font-weight: 600; }
+.numbers p { max-width: 40rem; margin: 1.6rem 0 0; }
+
+.foot { border-top: 1px solid var(--rule); font-size: 15px; color: var(--soft); }
+.foot .wrap { padding-top: 1.6rem; padding-bottom: 2.4rem; }
+
+@media (max-width: 1000px) {
+  .stage, .numbers .wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .pick-list { display: none; }
+  .pick-select { display: block; width: 100%; padding: 0.85rem 2.4rem 0.85rem 1rem; border: 1px solid #c6ccd1; border-radius: 10px; color: var(--ink); font: 400 16px/1.4 var(--sans); appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314181c' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center; text-overflow: ellipsis; }
+}
+@media (max-width: 600px) {
+  :root { --edge: 1.25rem; }
+  body { font-size: 16px; }
+  .intro { padding-top: 2.8rem; padding-bottom: 2.4rem; }
+  .stage { padding-bottom: 3.6rem; }
+  .story, .answer h3, .pick h2, .numbers h2 { font-size: 23px; }
+  .facts, .answer dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .facts dd, .answer dd { margin-bottom: 0.8rem; }
+  .code { height: 21rem; font-size: 12.5px; }
+  .line .no { width: 3em; padding-right: 0.9em; }
+  .ask button { width: 100%; }
+  .numbers { padding: 3.2rem 0 3.6rem; }
+  .numbers th, .numbers td { font-size: 15px; padding-right: 0.6rem; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand">AI Incident Investigator</span>
+    <nav><a href="https://github.com/stageor/ai-incident-investigator">Code on GitHub</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap intro">
+    <h1><span>An app just broke.</span> <span>Can you find the guilty line?</span></h1>
+    <p>An error message shows the line where an app broke. The real mistake is often on another line. Pick a break, make your guess, then see what the Investigator found.</p>
+  </div>
+
+  <div class="wrap stage">
+    <section class="pick" aria-labelledby="pick-title">
+      <h2 id="pick-title">Pick a break</h2>
+      <ul class="pick-list" id="pick-list"></ul>
+      <select class="pick-select" id="pick-select" aria-labelledby="pick-title"></select>
+    </section>
+
+    <section aria-live="off">
+      <h2 class="story" id="story"></h2>
+      <dl class="facts" id="facts"></dl>
+      <div class="code-title"><span>library.py</span><span>Click a line to guess</span></div>
+      <div class="code" id="code" role="listbox" tabindex="0" aria-label="Code of the library app. Use the arrow keys to move and Enter to guess."></div>
+      <div class="ask">
+        <button type="button" id="ask">Ask the Investigator</button>
+        <p id="hint"></p>
+      </div>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="numbers">
+    <div class="wrap">
+      <h2>How often is it right?</h2>
+      <div>
+        <table>
+          <thead><tr><th scope="col">12 breaks</th><th scope="col">Guilty line found</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Blaming the line that broke</th><td>6 of 12</td></tr>
+            <tr><th scope="row">An older version</th><td>8 of 12</td></tr>
+            <tr><th scope="row">The Investigator</th><td>12 of 12</td></tr>
+          </tbody>
+        </table>
+        <p>This library app was not used while building the Investigator, and the right answers were saved before the test ran. The fixes are weaker than the lines: 9 of the 12 worked when they were put into the app.</p>
+        <p>The app is small and its breaks were written for the test. Real apps will be harder.</p>
+        <p>The model is free and runs on a laptop, so it is not online. This page shows its saved answers from a real run on 25 December 2026. <a href="https://github.com/stageor/ai-incident-investigator">Run it yourself from GitHub.</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">Built by <a href="https://stageor.github.io/">Stanley George</a></div></footer>
+
+<script src="data.js"></script>
+<script>
+const pickList = document.getElementById("pick-list");
+const pickSelect = document.getElementById("pick-select");
+const codeBox = document.getElementById("code");
+const askButton = document.getElementById("ask");
+const hint = document.getElementById("hint");
+const answerBox = document.getElementById("answer");
+const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let chosen = 0;
+let guess = 0;
+let activeLine = 0;
+let answered = false;
+
+const fixWords = {
+  "works": "Yes. The page opens again and the other pages still work.",
+  "page still breaks": "No. The page still crashes with this fix.",
+  "page works, but another page breaks": "Only partly. This page opens again, but borrowing a book now crashes."
+};
+
+function safeText(text) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+// text between backticks is code
+function withCode(text) {
+  return safeText(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function scrollToLine(number, smooth) {
+  const line = document.getElementById("line-" + number);
+  const top = line.offsetTop - codeBox.clientHeight / 2 + line.offsetHeight / 2;
+  codeBox.scrollTo({ top: top, left: 0, behavior: smooth && !calmMotion ? "smooth" : "auto" });
+}
+
+function paintLines() {
+  const story = demo.breaks[chosen];
+  for (const line of codeBox.querySelectorAll(".line")) {
+    const number = Number(line.dataset.number);
+    const words = [];
+    const isBroken = number === story.broken_line;
+    const isGuilty = answered && number === story.guilty_line;
+    line.classList.toggle("broke", isBroken && !isGuilty);
+    line.classList.toggle("guilty", isGuilty);
+    line.classList.toggle("guess", number === guess && !isBroken && !isGuilty);
+    line.classList.toggle("active", number === activeLine);
+    line.setAttribute("aria-selected", number === guess ? "true" : "false");
+    if (isGuilty) words.push("guilty line");
+    if (isBroken) words.push("it broke here");
+    if (number === guess) words.push("your guess");
+    line.querySelector(".tag").textContent = words.join(", ");
+  }
+}
+
+function writeHint() {
+  if (answered) hint.textContent = "";
+  else if (guess) hint.textContent = "Your guess is line " + guess + ".";
+  else hint.textContent = "Make a guess first, or go straight to the answer.";
+}
+
+function makeGuess(number) {
+  if (answered) return;
+  guess = guess === number ? 0 : number;
+  activeLine = number;
+  paintLines();
+  writeHint();
+}
+
+function verdict(story) {
+  if (!guess) return "";
+  if (story.right_lines.includes(guess)) return "You found it too.";
+  if (guess === story.broken_line) return "You picked line " + guess + ". It broke there, but the mistake is somewhere else.";
+  return "You picked line " + guess + ".";
+}
+
+function showAnswer() {
+  const story = demo.breaks[chosen];
+  answered = true;
+  askButton.textContent = "Next break";
+  paintLines();
+  writeHint();
+  scrollToLine(story.guilty_line, true);
+  answerBox.innerHTML =
+    '<div class="answer"><h3>The guilty line is ' + story.guilty_line + "</h3>" +
+    '<p class="verdict">' + verdict(story) + "</p>" +
+    "<dl><dt>Code</dt><dd><code>" + safeText(demo.code[story.guilty_line - 1].trim()) + "</code></dd>" +
+    "<dt>Wrong value</dt><dd>" + withCode(story.wrong_value) + "</dd>" +
+    "<dt>Reason</dt><dd>" + withCode(story.reason) + "</dd>" +
+    "<dt>Suggested fix</dt><dd><code>" + safeText(story.fix.replaceAll("`", "")) + "</code></dd>" +
+    "<dt>Does the fix work?</dt><dd>" + fixWords[story.fix_check] + "</dd></dl>" +
+    '<p class="saved">Saved answer from a real run. It took ' + story.seconds + " seconds on a MacBook Air.</p></div>";
+}
+
+function openBreak(number) {
+  chosen = number;
+  guess = 0;
+  activeLine = 0;
+  answered = false;
+  const story = demo.breaks[number];
+  document.getElementById("story").textContent = story.story;
+
+  const facts = [];
+  if (story.open_first.length) facts.push(["Opened first", story.open_first.join("\n")]);
+  facts.push(["Address opened", story.address]);
+  facts.push(["Error", story.error]);
+  if (story.values.length) facts.push(["Values inside", story.values.map(value => value.split(": ").slice(1).join(": ")).join("\n")]);
+  document.getElementById("facts").innerHTML = facts
+    .map(fact => "<dt>" + fact[0] + "</dt><dd>" + safeText(fact[1]).replaceAll("\n", "<br>") + "</dd>").join("");
+
+  for (const button of pickList.querySelectorAll("button")) {
+    button.setAttribute("aria-current", Number(button.dataset.number) === number ? "true" : "false");
+  }
+  pickSelect.value = String(number);
+  askButton.textContent = "Ask the Investigator";
+  answerBox.innerHTML = "";
+  codeBox.removeAttribute("aria-activedescendant");
+  paintLines();
+  writeHint();
+  scrollToLine(story.broken_line, false);
+}
+
+codeBox.innerHTML = '<div class="code-inner" role="presentation">' + demo.code.map((text, place) =>
+  '<div class="line" role="option" id="line-' + (place + 1) + '" data-number="' + (place + 1) + '"><span class="no">' + (place + 1) + "</span><span>" + (safeText(text) || " ") + '</span><span class="tag"></span></div>'
+).join("") + "</div>";
+
+demo.breaks.forEach((story, number) => {
+  const item = document.createElement("li");
+  item.innerHTML = '<button type="button" data-number="' + number + '">' + safeText(story.story) + "</button>";
+  pickList.append(item);
+  pickSelect.append(new Option(story.story, String(number)));
+});
+
+pickList.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) openBreak(Number(button.dataset.number));
+});
+pickSelect.addEventListener("change", () => openBreak(Number(pickSelect.value)));
+codeBox.addEventListener("click", event => {
+  const line = event.target.closest(".line");
+  if (line) makeGuess(Number(line.dataset.number));
+});
+codeBox.addEventListener("keydown", event => {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const start = activeLine || demo.breaks[chosen].broken_line;
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    activeLine = Math.min(demo.code.length, Math.max(1, start + step));
+    codeBox.setAttribute("aria-activedescendant", "line-" + activeLine);
+    paintLines();
+    document.getElementById("line-" + activeLine).scrollIntoView({ block: "nearest" });
+  }
+  if ((event.key === "Enter" || event.key === " ") && activeLine) {
+    event.preventDefault();
+    makeGuess(activeLine);
+  }
+});
+askButton.addEventListener("click", () => {
+  if (!answered) {
+    showAnswer();
+    return;
+  }
+  openBreak((chosen + 1) % demo.breaks.length);
+  document.querySelector(".pick").scrollIntoView({ behavior: calmMotion ? "auto" : "smooth" });
+});
+
+openBreak(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+    "/book/hamlet": "page still breaks",
+    "/copies/ulysses": "works",
+    "/shelf/9": "works",
+    "/days-left/asha": "works",
+    "/register/prince": "works",
+    "/member/liam": "works",
+    "/reading-plan/dune": "works",
+    "/longest-book": "page works, but another page breaks",
+    "/shortest-wait": "works",
+    "/next-event": "works",
+    "/contact": "works",
+    "/reviews/dune": "page still breaks"
+}

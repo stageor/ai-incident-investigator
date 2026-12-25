@@ -2,6 +2,8 @@
 
 When an app breaks, the error message shows the line where it broke. Often the real mistake is on a different line. This project finds the guilty line, explains the reason in simple words and suggests a fix.
 
+**[Try the live page](https://stageor.github.io/ai-incident-investigator/)**: pick a break, guess the guilty line, then see what the Investigator found.
+
 It runs on a laptop with a free local model. There is no API key and no cost, and the code never leaves the computer.
 
 ## Example
@@ -29,12 +31,14 @@ The final exam is a library app that was not used while building the Investigato
 - Hard: the guilty line is somewhere else.
 - Simple rules: always blame the last line of the app named in the error.
 
+The fixes are weaker than the lines. When all 12 suggested fixes were put into the app, 9 worked, 2 pages still crashed, and 1 fix repaired its page but broke another one.
+
 On the 12 practice breaks used while building it, the final version found 11 of 12. One answer takes about 9 seconds on a MacBook Air with 24 GB of memory.
 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[App breaks] --> B[recorder.py saves the error and the values]
     B --> C[investigator.py keeps only the lines that matter]
     C --> D[Local model reads them with the app code]
@@ -78,6 +82,12 @@ python3 -m venv .venv
 .venv/bin/python investigator.py
 ```
 
+6. Check which suggested fixes work:
+
+```
+.venv/bin/python check_fixes.py
+```
+
 ## What I learned
 
 - **Speed:** the first version took almost 4 minutes for each answer. Turning off the model's long thinking brought it down to about 10 seconds with the same score.
@@ -90,7 +100,8 @@ The full story, with the failures, is in [notes.md](notes.md).
 ## Limits
 
 - It is tested on two small apps, each under 130 lines, with breaks written for the test. Real apps will be harder.
-- The score checks the guilty line, not the fix. Some suggested fixes would not work.
+- The score checks the guilty line, not the fix. 3 of the 12 fixes did not work.
+- The live page replays saved answers from a real run, because the model runs on a laptop.
 - The whole app is sent to the model each time, so a big app would not fit.
 - The recorder hides private values by their name only.
 
@@ -102,6 +113,8 @@ The full story, with the failures, is in [notes.md](notes.md).
 | `investigator.py` | Asks the model for the guilty line |
 | `score.py` | Marks the answers against the answer sheet |
 | `make_breaks.py` | Breaks the apps on purpose |
+| `check_fixes.py` | Puts each suggested fix into the app and tests it |
+| `make_demo.py` and `docs/` | Build and hold the live page |
 | `practice_shop.py` and `answer_sheet.json` | Practice app and its right answers |
 | `library.py` and `final_exam.json` | Final exam app and its right answers |
 | `questions/` | Each version of the question to the model |
