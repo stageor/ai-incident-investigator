@@ -1,0 +1,46 @@
+# what broke and how i fixed it
+
+## 1. answers were too slow
+
+- what broke: each answer took almost 4 minutes, 234 and 205 seconds
+- why: model was thinking for long time before giving answer
+- fix: turned thinking off with one setting
+- result: 10 seconds for each answer, score stayed 2 out of 2
+
+## 2. ai answered about wrong mistake
+
+- what broke: i asked about cake error, ai answered about menu mistake. same thing happened with last order error. score was 4 out of 6
+- why: my question said "check all the code", so ai picked any mistake it could see
+- fix: new question says explain only this error, ignore other mistakes. error now comes after code, not before it
+- result: both answers became right, score went to 5 out of 6
+
+## 3. fix number 2 broke something else
+
+- what broke: price saved as text was right before, now it was wrong. ai said line 51, right line is 58
+- why, my guess: question said "earlier line", so ai looked only above line that broke. guilty line is below it
+- fix: question now says guilty line can be above or below
+- result: right again, ai said line 58. but bill split became wrong, see number 4
+
+## 4. ai knew answer but named wrong line
+
+- what broke: for bill split ai said line 62, right line is 65. its reason was right and its own fix was on line 65. score stayed 5 out of 6
+- why: my question never said what guilty line means, so ai blamed place where zero came in
+- fix: question now says guilty line must be same line that fix changes
+- also: turned randomness off, so same question should get same answer. before this, score could move by luck
+- result: worse. practice breaks went down from 5 to 3 out of 6. new breaks got 4 out of 6, simple rules got 3
+
+## 5. i changed too many things at once
+
+- what broke: score went down and i could not say which change did it
+- why: question, randomness and shop code all changed together. shop also got more mistakes in it, so more things to distract ai
+- pattern i found: ai got 5 out of 6 hard breaks but only 2 out of 6 easy ones. simple rules got all 6 easy ones and 0 hard ones. ai keeps blaming other line even when broken line is guilty
+- fix: now i test 3 questions side by side on same 12 breaks. each question differs from one before in only one way. every answer is saved in results folder
+- result: question 1 got 7, question 2 got 8, question 3 got 11 out of 12. question 3 got all 6 easy ones and 5 out of 6 hard ones, so i use it now
+- be careful: i picked best question using these 12 breaks, so real score needs new breaks
+
+## 6. ai believed error message too much
+
+- what broke: price saved as text is still wrong. ai said delivery charge should become text "2"
+- why it is bad advice: then bill for tea is "10" and "2" joined together, so customer pays 102, not 12
+- why, my guess: ai cannot see what was inside price when app broke, so it has to guess
+- fix: not done yet. plan is to save values too, not only error

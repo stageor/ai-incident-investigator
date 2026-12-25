@@ -1,0 +1,444 @@
+{
+    "model": "gemma4:12b",
+    "thinking": "none",
+    "answers": [
+        {
+            "question": "1_current",
+            "break_name": "product not in shop",
+            "kind": "easy",
+            "right_lines": [
+                42
+            ],
+            "ai_line": 11,
+            "result": "wrong",
+            "seconds": 4,
+            "ai_answer": "Guilty line: 11\nReason: The product 'cake' is not in the initial dictionary.\nFix: product_prices = {\"tea\": 3, \"coffee\": 4, \"sandwich\": 6, \"cake\": 5}"
+        },
+        {
+            "question": "1_current",
+            "break_name": "price saved as text",
+            "kind": "hard",
+            "right_lines": [
+                57,
+                58
+            ],
+            "ai_line": 111,
+            "result": "wrong",
+            "seconds": 7,
+            "ai_answer": "Guilty line: 111: @shop_app.get(\"/delivery/{product_name}\")\nReason: The variable delivery_charge is an integer but the app expects a string for some calculations.\nFix: 111: @shop_app.get(\"/delivery/{product_name}\")"
+        },
+        {
+            "question": "1_current",
+            "break_name": "bill split between zero people",
+            "kind": "easy",
+            "right_lines": [
+                65
+            ],
+            "ai_line": 62,
+            "result": "wrong",
+            "seconds": 8,
+            "ai_answer": "Guilty line: 62: def split_bill(product_name, number_of_people):\nReason: The input number_of_people was 0, causing a division by zero error.\nFix: 62: def split_bill(product_name, number_of_people):\n    if int(number_of_people) == 0: return {\"error\": \"Number of people must be at least 1\"}"
+        },
+        {
+            "question": "1_current",
+            "break_name": "menu counts one product too many",
+            "kind": "hard",
+            "right_lines": [
+                73
+            ],
+            "ai_line": 73,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 73: for position in range(len(product_names) + 1):\nReason: The range includes an index equal to the list length, which is out of bounds.\nFix: for position in range(len(product_names)):"
+        },
+        {
+            "question": "1_current",
+            "break_name": "no orders yet",
+            "kind": "easy",
+            "right_lines": [
+                89
+            ],
+            "ai_line": 89,
+            "result": "right",
+            "seconds": 5,
+            "ai_answer": "Guilty line: 89: last_order = orders[-1]\nReason: The orders list is empty because no orders have been placed yet.\nFix: last_order = orders[-1] if orders else \"No orders yet\""
+        },
+        {
+            "question": "1_current",
+            "break_name": "address saved under wrong name",
+            "kind": "hard",
+            "right_lines": [
+                98
+            ],
+            "ai_line": 98,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 98: customers[customer_name] = {\"name\": customer_name, \"adress\": town}\nReason: The word \"address\" was misspelled as \"adress\" when the data was saved.\nFix: customers[customer_name] = {\"name\": customer_name, \"address\": town}"
+        },
+        {
+            "question": "1_current",
+            "break_name": "delivery limit saved as text",
+            "kind": "hard",
+            "right_lines": [
+                108
+            ],
+            "ai_line": 108,
+            "result": "right",
+            "seconds": 5,
+            "ai_answer": "Guilty line: 108: free_delivery_limit = \"20\"\nReason: The limit is stored as a string instead of an integer, causing a comparison error.\nFix: 108: free_delivery_limit = 20"
+        },
+        {
+            "question": "1_current",
+            "break_name": "receipt gets values in wrong order",
+            "kind": "hard",
+            "right_lines": [
+                127
+            ],
+            "ai_line": 127,
+            "result": "right",
+            "seconds": 7,
+            "ai_answer": "Guilty line: 127: receipt = make_receipt(price, product_name)\nReason: The arguments are passed in the wrong order, sending the price (int) instead of the name (str).\nFix: receipt = make_receipt(product_name, price)"
+        },
+        {
+            "question": "1_current",
+            "break_name": "tax function gives nothing back",
+            "kind": "hard",
+            "right_lines": [
+                131,
+                132
+            ],
+            "ai_line": 131,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 131\nReason: The function add_tax does not have a return statement, so it returns None.\nFix: price_with_tax = price * 1.23; return price_with_tax"
+        },
+        {
+            "question": "1_current",
+            "break_name": "quantity typed as word",
+            "kind": "easy",
+            "right_lines": [
+                145
+            ],
+            "ai_line": 142,
+            "result": "wrong",
+            "seconds": 5,
+            "ai_answer": "Guilty line: 142: def buy_product(product_name, quantity):\nReason: The user provided the word 'two' instead of a number, and the app expects a numeric string.\nFix: def buy_product(product_name, quantity: int):"
+        },
+        {
+            "question": "1_current",
+            "break_name": "customer does not exist",
+            "kind": "easy",
+            "right_lines": [
+                104
+            ],
+            "ai_line": 98,
+            "result": "wrong",
+            "seconds": 7,
+            "ai_answer": "Guilty line: 98: customers[customer_name] = {\"name\": customer_name, \"adress\": town}\nReason: The key \"adress\" is misspelled, causing a KeyError when the app looks for \"address\".\nFix: customers[customer_name] = {\"name\": customer_name, \"address\": town}"
+        },
+        {
+            "question": "1_current",
+            "break_name": "opening hours file is missing",
+            "kind": "easy",
+            "right_lines": [
+                151
+            ],
+            "ai_line": 151,
+            "result": "right",
+            "seconds": 5,
+            "ai_answer": "Guilty line: 151: with open(\"opening_hours.txt\") as hours_file:\nReason: The file opening fails because the file 'opening_hours.txt' does not exist in the directory.\nFix: with open(\"opening_hours.txt\", \"a+\") as hours_file:"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "product not in shop",
+            "kind": "easy",
+            "right_lines": [
+                42
+            ],
+            "ai_line": 11,
+            "result": "wrong",
+            "seconds": 8,
+            "ai_answer": "Wrong value: 'cake' was not in the product_prices dictionary\nReason: The product 'cake' was never added to the available items\nGuilty line: 11: product_prices = {\"tea\": 3, \"coffee\": 4, \"sandwich\": 6}\nFix: 11: product_prices = {\"tea\": 3, \"coffee\": 4, \"sandwich\": 6, \"cake\": 5}"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "price saved as text",
+            "kind": "hard",
+            "right_lines": [
+                57,
+                58
+            ],
+            "ai_line": 46,
+            "result": "wrong",
+            "seconds": 7,
+            "ai_answer": "Wrong value: `delivery_charge` is an integer (2) but was expected to be a string.\nReason: The code tried to add an integer to a string during concatenation.\nGuilty line: 46: delivery_charge = 2\nFix: 46: delivery_charge = \"2\""
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "bill split between zero people",
+            "kind": "easy",
+            "right_lines": [
+                65
+            ],
+            "ai_line": 62,
+            "result": "wrong",
+            "seconds": 12,
+            "ai_answer": "Wrong value: number_of_people was 0 from the URL /split-bill/coffee/0\nReason: Dividing by zero is mathematically undefined and causes a crash\nGuilty line: 62: def split_bill(product_name, number_of_people):\nFix: 62: def split_bill(product_name, number_of_people):\n    if int(number_of_people) == 0: return {\"error\": \"Number of people must be at least 1\"}"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "menu counts one product too many",
+            "kind": "hard",
+            "right_lines": [
+                73
+            ],
+            "ai_line": 73,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: `range(len(product_names) + 1)` creates an index that is too high\nReason: The loop tries to access an index equal to the list length, which is out of bounds\nGuilty line: 73: `for position in range(len(product_names) + 1):`\nFix: `for position in range(len(product_names)):`"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "no orders yet",
+            "kind": "easy",
+            "right_lines": [
+                89
+            ],
+            "ai_line": 89,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: The `orders` list is empty because no orders were placed.\nReason: Accessing index `-1` on an empty list causes an `IndexError`.\nGuilty line: 89: last_order = orders[-1]\nFix: last_order = orders[-1] if orders else \"No orders yet\""
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "address saved under wrong name",
+            "kind": "hard",
+            "right_lines": [
+                98
+            ],
+            "ai_line": 98,
+            "result": "right",
+            "seconds": 12,
+            "ai_answer": "Wrong value: The key \"adress\" was used instead of \"address\" in the customer dictionary.\nReason: A typo in the key name during data entry caused a KeyError when trying to access \"address\".\nGuilty line: 98: customers[customer_name] = {\"name\": customer_name, \"adress\": town}\nFix: customers[customer_name] = {\"name\": customer_name, \"address\": town}"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "delivery limit saved as text",
+            "kind": "hard",
+            "right_lines": [
+                108
+            ],
+            "ai_line": 108,
+            "result": "right",
+            "seconds": 5,
+            "ai_answer": "Wrong value: free_delivery_limit is a string \"20\" instead of an integer\nReason: You cannot compare an integer to a string using the > operator\nGuilty line: 108: free_delivery_limit = \"20\"\nFix: 108: free_delivery_limit = 20"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "receipt gets values in wrong order",
+            "kind": "hard",
+            "right_lines": [
+                127
+            ],
+            "ai_line": 127,
+            "result": "right",
+            "seconds": 7,
+            "ai_answer": "Wrong value: `price` was passed as a string instead of a number\nReason: The `show_receipt` function swapped the order of arguments\nGuilty line: 127: receipt = make_receipt(price, product_name)\nFix: receipt = make_receipt(product_name, price)"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "tax function gives nothing back",
+            "kind": "hard",
+            "right_lines": [
+                131,
+                132
+            ],
+            "ai_line": 132,
+            "result": "right",
+            "seconds": 7,
+            "ai_answer": "Wrong value: `price_with_tax` is `None` because `add_tax` doesn't return a value\nReason: The `add_tax` function performs a calculation but lacks a `return` statement\nGuilty line: 132: `price_with_tax = price * 1.23`\nFix: 132: `return price * 1.23`"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "quantity typed as word",
+            "kind": "easy",
+            "right_lines": [
+                145
+            ],
+            "ai_line": 142,
+            "result": "wrong",
+            "seconds": 7,
+            "ai_answer": "Wrong value: 'two' was passed as the quantity in the URL\nReason: The app expected a number but received a string\nGuilty line: 142: @shop_app.get(\"/buy/{product_name}/{quantity}\")\nFix: 142: @shop_app.get(\"/buy/{product_name}/{quantity}\")"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "customer does not exist",
+            "kind": "easy",
+            "right_lines": [
+                104
+            ],
+            "ai_line": 104,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Wrong value: The customer 'jian' was never added to the customers dictionary.\nReason: The code tried to access a key that does not exist in the dictionary.\nGuilty line: 104: customer = customers[customer_name]\nFix: customer = customers.get(customer_name)"
+        },
+        {
+            "question": "2_reason_first",
+            "break_name": "opening hours file is missing",
+            "kind": "easy",
+            "right_lines": [
+                151
+            ],
+            "ai_line": 151,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: The file 'opening_hours.txt' does not exist in the directory.\nReason: The code tries to read a file that hasn't been created yet.\nGuilty line: 151: with open(\"opening_hours.txt\") as hours_file:\nFix: with open(\"opening_hours.txt\") as hours_file: # Ensure file exists first"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "product not in shop",
+            "kind": "easy",
+            "right_lines": [
+                42
+            ],
+            "ai_line": 42,
+            "result": "right",
+            "seconds": 7,
+            "ai_answer": "Wrong value: 'cake' was requested but is not in the product_prices dictionary\nReason: The code tries to access a key that doesn't exist without checking first\nGuilty line: 42: price = product_prices[product_name]\nFix: price = product_prices.get(product_name, \"Product not found\")"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "price saved as text",
+            "kind": "hard",
+            "right_lines": [
+                57,
+                58
+            ],
+            "ai_line": 46,
+            "result": "wrong",
+            "seconds": 8,
+            "ai_answer": "Wrong value: `delivery_charge` is an integer (2) instead of a string\nReason: The code tried to add an integer to a string (the price)\nGuilty line: 46: delivery_charge = 2\nFix: delivery_charge = \"2\""
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "bill split between zero people",
+            "kind": "easy",
+            "right_lines": [
+                65
+            ],
+            "ai_line": 65,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: number_of_people was 0 in the URL\nReason: The code did not check if the number of people was greater than zero before dividing\nGuilty line: 65: each_person_pays = price / int(number_of_people)\nFix: each_person_pays = price / int(number_of_people) if int(number_of_people) > 0 else 0"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "menu counts one product too many",
+            "kind": "hard",
+            "right_lines": [
+                73
+            ],
+            "ai_line": 73,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: The range of `position` in line 73 is too large.\nReason: `range(len(product_names) + 1)` tries to access an index that doesn't exist.\nGuilty line: 73: for position in range(len(product_names) + 1):\nFix: for position in range(len(product_names)):"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "no orders yet",
+            "kind": "easy",
+            "right_lines": [
+                89
+            ],
+            "ai_line": 89,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: The `orders` list is empty because no orders were placed yet.\nReason: Accessing index `-1` on an empty list causes an `IndexError`.\nGuilty line: 89: last_order = orders[-1]\nFix: last_order = orders[-1] if orders else \"No orders yet\""
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "address saved under wrong name",
+            "kind": "hard",
+            "right_lines": [
+                98
+            ],
+            "ai_line": 98,
+            "result": "right",
+            "seconds": 12,
+            "ai_answer": "Wrong value: \"adress\" was saved instead of \"address\" in line 98\nReason: A typo in the dictionary key caused a KeyError when accessed in line 105\nGuilty line: 98: customers[customer_name] = {\"name\": customer_name, \"adress\": town}\nFix: customers[customer_name] = {\"name\": customer_name, \"address\": town}"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "delivery limit saved as text",
+            "kind": "hard",
+            "right_lines": [
+                108
+            ],
+            "ai_line": 108,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: free_delivery_limit is a string \"20\" on line 108\nReason: You cannot compare an integer price to a string value\nGuilty line: 108: free_delivery_limit = \"20\"\nFix: free_delivery_limit = 20"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "receipt gets values in wrong order",
+            "kind": "hard",
+            "right_lines": [
+                127
+            ],
+            "ai_line": 127,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: `price` was passed as a string instead of a number\nReason: The `show_receipt` function swapped the order of arguments\nGuilty line: 127: receipt = make_receipt(price, product_name)\nFix: receipt = make_receipt(product_name, price)"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "tax function gives nothing back",
+            "kind": "hard",
+            "right_lines": [
+                131,
+                132
+            ],
+            "ai_line": 131,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: `add_tax` returned `None` instead of a number\nReason: `add_tax` function has no return statement\nGuilty line: 131: `def add_tax(price):`\nFix: `def add_tax(price):` (add `return price * 1.23` inside)"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "quantity typed as word",
+            "kind": "easy",
+            "right_lines": [
+                145
+            ],
+            "ai_line": 145,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Wrong value: 'two' was passed as the quantity in the URL\nReason: The app tried to convert the string 'two' into an integer\nGuilty line: 145: total = price * int(quantity)\nFix: total = price * int(quantity) # Ensure quantity is a numeric string"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "customer does not exist",
+            "kind": "easy",
+            "right_lines": [
+                104
+            ],
+            "ai_line": 104,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Wrong value: The customer 'jian' was never added to the customers dictionary.\nReason: The code tried to access a key that does not exist in the dictionary.\nGuilty line: 104: customer = customers[customer_name]\nFix: customer = customers.get(customer_name)"
+        },
+        {
+            "question": "3_clear_rule",
+            "break_name": "opening hours file is missing",
+            "kind": "easy",
+            "right_lines": [
+                151
+            ],
+            "ai_line": 151,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: The file \"opening_hours.txt\" does not exist in the directory.\nReason: The app tries to read a file that hasn't been created yet.\nGuilty line: 151: with open(\"opening_hours.txt\") as hours_file:\nFix: with open(\"opening_hours.txt\") as hours_file: if not os.path.exists(\"opening_hours.txt\"): return {\"error\": \"File not found\"}"
+        }
+    ]
+}
