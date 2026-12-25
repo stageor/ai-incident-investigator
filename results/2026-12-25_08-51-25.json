@@ -1,0 +1,297 @@
+{
+    "exam": "final_exam.json",
+    "model": "gemma4:12b",
+    "thinking": "none",
+    "answers": [
+        {
+            "question": "1_current",
+            "break_name": "book is not in library",
+            "kind": "easy",
+            "right_lines": [
+                30
+            ],
+            "ai_line": 28,
+            "result": "wrong",
+            "seconds": 16,
+            "ai_answer": "Guilty line: 28: @library_app.get(\"/book/{book_id}\")\nReason: The user requested a book ID (\"hamlet\") that does not exist in the books dictionary.\nFix: 30: book = books.get(book_id)"
+        },
+        {
+            "question": "1_current",
+            "break_name": "one book has no copies number",
+            "kind": "hard",
+            "right_lines": [
+                15
+            ],
+            "ai_line": 15,
+            "result": "right",
+            "seconds": 15,
+            "ai_answer": "Guilty line: 15:     \"ulysses\": {\"title\": \"Ulysses\", \"pages\": 730},\nReason: The book \"ulysses\" is missing the \"copies\" key required by the show_copies function.\nFix:     \"ulysses\": {\"title\": \"Ulysses\", \"pages\": 730, \"copies\": 1},"
+        },
+        {
+            "question": "1_current",
+            "break_name": "shelf number too big",
+            "kind": "easy",
+            "right_lines": [
+                43
+            ],
+            "ai_line": 43,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 43: shelf = shelves[int(shelf_number)]\nReason: The list shelves only has 3 items (indices 0-2), but the request asked for index 9.\nFix: shelf = shelves[int(shelf_number) % len(shelves)]"
+        },
+        {
+            "question": "1_current",
+            "break_name": "loan days saved as text",
+            "kind": "hard",
+            "right_lines": [
+                48,
+                51
+            ],
+            "ai_line": 51,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 51: loans[member_name] = {\"book\": book_id, \"days\": days}\nReason: The `days` variable from the URL path is received as a string, not an integer.\nFix: loans[member_name] = {\"book\": book_id, \"days\": int(days)}"
+        },
+        {
+            "question": "1_current",
+            "break_name": "name without family name",
+            "kind": "easy",
+            "right_lines": [
+                64
+            ],
+            "ai_line": 120,
+            "result": "wrong",
+            "seconds": 9,
+            "ai_answer": "Guilty line: 120: review_page = urllib.request.urlopen(\"http://127.0.0.1:9/reviews/\" + book_id)\nReason: The URL was constructed incorrectly, causing the app to request a path that doesn't exist or return a single value instead of a hyphenated name.\nFix: 120: review_page = urllib.request.urlopen(\"http://127.0.0.1:9/reviews/\" + book_id)"
+        },
+        {
+            "question": "1_current",
+            "break_name": "find member gives back only name",
+            "kind": "hard",
+            "right_lines": [
+                72
+            ],
+            "ai_line": 73,
+            "result": "wrong",
+            "seconds": 5,
+            "ai_answer": "Guilty line: 73\nReason: The function returns a string instead of a dictionary, causing the lookup to fail.\nFix: return {\"name\": member_name, \"joined\": 0}"
+        },
+        {
+            "question": "1_current",
+            "break_name": "reading plan starts at week zero",
+            "kind": "hard",
+            "right_lines": [
+                86
+            ],
+            "ai_line": 86,
+            "result": "right",
+            "seconds": 5,
+            "ai_answer": "Guilty line: 86: for weeks in range(0, 4):\nReason: The loop starts at 0, causing a division by zero on the next line.\nFix: for weeks in range(1, 5):"
+        },
+        {
+            "question": "1_current",
+            "break_name": "max is used as number",
+            "kind": "hard",
+            "right_lines": [
+                25
+            ],
+            "ai_line": 25,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 25: max = 3\nReason: The variable name `max` shadows the built-in `max()` function.\nFix: max_loans = 3"
+        },
+        {
+            "question": "1_current",
+            "break_name": "nobody is waiting",
+            "kind": "easy",
+            "right_lines": [
+                102
+            ],
+            "ai_line": 23,
+            "result": "wrong",
+            "seconds": 5,
+            "ai_answer": "Guilty line: 23: waiting_days = []\nReason: The list is empty, so the min() function has no values to compare.\nFix: waiting_days = [0]"
+        },
+        {
+            "question": "1_current",
+            "break_name": "event date is 30 february",
+            "kind": "hard",
+            "right_lines": [
+                24
+            ],
+            "ai_line": 24,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 24: next_event_date = \"2027-02-30\"\nReason: February never has 30 days, causing a ValueError during date parsing.\nFix: 24: next_event_date = \"2027-02-28\""
+        },
+        {
+            "question": "1_current",
+            "break_name": "contact setting is missing",
+            "kind": "easy",
+            "right_lines": [
+                114
+            ],
+            "ai_line": 114,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Guilty line: 114: contact_address = os.environ[\"LIBRARY_CONTACT\"]\nReason: The environment variable LIBRARY_CONTACT is not defined.\nFix: contact_address = os.getenv(\"LIBRARY_CONTACT\", \"No contact info available\")"
+        },
+        {
+            "question": "1_current",
+            "break_name": "review website is down",
+            "kind": "easy",
+            "right_lines": [
+                120
+            ],
+            "ai_line": 120,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Guilty line: 120: review_page = urllib.request.urlopen(\"http://127.0.0.1:9/reviews/\" + book_id)\nReason: The app is trying to connect to port 9 instead of the standard web port 8000.\nFix: review_page = urllib.request.urlopen(\"http://127.0.0.1:8000/reviews/\" + book_id)"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "book is not in library",
+            "kind": "easy",
+            "right_lines": [
+                30
+            ],
+            "ai_line": 30,
+            "result": "right",
+            "seconds": 7,
+            "ai_answer": "Wrong value: 'hamlet' was passed as the book_id\nReason: The book 'hamlet' does not exist in the books dictionary\nGuilty line: 30: book = books[book_id]\nFix: book = books.get(book_id)"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "one book has no copies number",
+            "kind": "hard",
+            "right_lines": [
+                15
+            ],
+            "ai_line": 15,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: The \"ulysses\" entry in the books dictionary is missing the \"copies\" key.\nReason: The code tries to access a key that does not exist for that specific book.\nGuilty line: 15: \"ulysses\": {\"title\": \"Ulysses\", \"pages\": 730},\nFix: \"ulysses\": {\"title\": \"Ulysses\", \"pages\": 730, \"copies\": 0},"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "shelf number too big",
+            "kind": "easy",
+            "right_lines": [
+                43
+            ],
+            "ai_line": 43,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: shelf_number = '9' from the URL\nReason: The list shelves only has 3 items (indices 0-2)\nGuilty line: 43: shelf = shelves[int(shelf_number)]\nFix: 43: shelf = shelves[int(shelf_number)] if int(shelf_number) < len(shelves) else \"Invalid shelf\""
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "loan days saved as text",
+            "kind": "hard",
+            "right_lines": [
+                48,
+                51
+            ],
+            "ai_line": 51,
+            "result": "right",
+            "seconds": 9,
+            "ai_answer": "Wrong value: 'days' is a string ('14') instead of an integer in the loans dictionary\nReason: The app tried to subtract 1 from a string\nGuilty line: 51: loans[member_name] = {\"book\": book_id, \"days\": days}\nFix: loans[member_name] = {\"book\": book_id, \"days\": int(days)}"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "name without family name",
+            "kind": "easy",
+            "right_lines": [
+                64
+            ],
+            "ai_line": 64,
+            "result": "right",
+            "seconds": 7,
+            "ai_answer": "Wrong value: full_name is 'prince' because it lacks a hyphen\nReason: The split method produced only one item instead of two\nGuilty line: 64: first_name, last_name = full_name.split(\"-\")\nFix: if \"-\" in full_name: first_name, last_name = full_name.split(\"-\")"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "find member gives back only name",
+            "kind": "hard",
+            "right_lines": [
+                72
+            ],
+            "ai_line": 72,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Wrong value: `member` is the string 'liam' instead of a dictionary\nReason: `find_member` returns a string instead of a dictionary\nGuilty line: 72: return member[\"name\"]\nFix: 72: return member"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "reading plan starts at week zero",
+            "kind": "hard",
+            "right_lines": [
+                86
+            ],
+            "ai_line": 86,
+            "result": "right",
+            "seconds": 7,
+            "ai_answer": "Wrong value: weeks = 0 from the range(0, 4) in line 86\nReason: Dividing by zero is mathematically undefined and causes a crash\nGuilty line: 86: for weeks in range(0, 4):\nFix: for weeks in range(1, 5):"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "max is used as number",
+            "kind": "hard",
+            "right_lines": [
+                25
+            ],
+            "ai_line": 25,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: The variable `max` is an integer (3) instead of the built-in `max()` function.\nReason: The code overwrote the built-in `max` function with an integer on line 25.\nGuilty line: 25: max = 3\nFix: 25: max_loans = 3"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "nobody is waiting",
+            "kind": "easy",
+            "right_lines": [
+                102
+            ],
+            "ai_line": 102,
+            "result": "right",
+            "seconds": 4,
+            "ai_answer": "Wrong value: `waiting_days` is an empty list\nReason: `min()` cannot be called on an empty list\nGuilty line: 102: shortest = min(waiting_days)\nFix: shortest = min(waiting_days) if waiting_days else 0"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "event date is 30 february",
+            "kind": "hard",
+            "right_lines": [
+                24
+            ],
+            "ai_line": 24,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Wrong value: \"2027-02-30\" is an invalid date in line 24\nReason: February never has 30 days, causing a ValueError during parsing\nGuilty line: 24: next_event_date = \"2027-02-30\"\nFix: 24: next_event_date = \"2027-02-28\""
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "contact setting is missing",
+            "kind": "easy",
+            "right_lines": [
+                114
+            ],
+            "ai_line": 114,
+            "result": "right",
+            "seconds": 6,
+            "ai_answer": "Wrong value: The environment variable 'LIBRARY_CONTACT' is missing.\nReason: The code tries to access a key that does not exist in the system environment.\nGuilty line: 114: contact_address = os.environ[\"LIBRARY_CONTACT\"]\nFix: contact_address = os.environ.get(\"LIBRARY_CONTACT\", \"No contact info available\")"
+        },
+        {
+            "question": "4_with_values",
+            "break_name": "review website is down",
+            "kind": "easy",
+            "right_lines": [
+                120
+            ],
+            "ai_line": 120,
+            "result": "right",
+            "seconds": 8,
+            "ai_answer": "Wrong value: The port 9 in the URL is incorrect\nReason: The app is trying to connect to a service on a port that is not open\nGuilty line: 120: review_page = urllib.request.urlopen(\"http://127.0.0.1:9/reviews/\" + book_id)\nFix: review_page = urllib.request.urlopen(\"http://127.0.0.1:8000/reviews/\" + book_id)"
+        }
+    ]
+}

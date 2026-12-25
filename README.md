@@ -27,13 +27,15 @@ The final exam is a library app that was not used while building the Investigato
 | Older question to the model | 3 of 6 | 5 of 6 | 8 of 12 |
 | **Final version** | **6 of 6** | **6 of 6** | **12 of 12** |
 
+The exam ran three times, and every score was the same each time. The final version named the same 12 lines in all three runs.
+
 - Easy: the line that broke is the guilty line.
 - Hard: the guilty line is somewhere else.
 - Simple rules: always blame the last line of the app named in the error.
 
 The fixes are weaker than the lines. When all 12 suggested fixes were put into the app, 9 worked, 2 pages still crashed, and 1 fix repaired its page but broke another one.
 
-On the 12 practice breaks used while building it, the final version found 11 of 12. One answer takes about 9 seconds on a MacBook Air with 24 GB of memory.
+On the 12 practice breaks used while building it, the final version found 11 of 12. One answer takes about 7 to 9 seconds on a MacBook Air with 24 GB of memory.
 
 ### Apps with many files
 

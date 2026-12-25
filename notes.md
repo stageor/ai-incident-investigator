@@ -117,3 +117,11 @@
 - fix: readme now shows all three scores, not only best one
 - next: final exam also ran only one time, so i must run it again
 - be careful: seconds in results of 08-17, 08-34 and 08-40 are too high, because two tests were running at same time. alone it takes about 25 seconds for one answer
+
+## 15. is 12 out of 12 luck
+
+- why: gym test gave different scores, and final exam ran only one time, so i was not sure
+- what i did: ran final exam two more times. nothing changed in question
+- result: 12, 12 and 12. same lines each time. older question got 8, 8 and 8
+- also: breaks were made again with new recorder, so new code did not damage old result
+- be careful: it is same 12 breaks each time. this shows score is stable, not that it works on every app
