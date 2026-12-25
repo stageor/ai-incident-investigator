@@ -88,7 +88,7 @@ python3 -m venv .venv
 .venv/bin/python check_fixes.py
 ```
 
-7. Check that private values are hidden:
+7. Run the tests:
 
 ```
 .venv/bin/python -m pytest
@@ -101,7 +101,7 @@ python3 -m venv .venv
 - **Change one thing at a time:** comparing questions that differ in only one way showed that one clear rule raised the practice score from 8 to 11 of 12.
 - **Evidence:** without the saved values, the model gave advice that would charge a customer 102 instead of 12.
 
-- **Privacy:** hiding a value by its name was not enough. The same password was also in the page address and in the error message. The old recorder failed 5 of the 6 tests, and the new one passes all 6.
+- **Privacy:** hiding a value by its name was not enough. The same password was also in the page address and in the error message. The old recorder failed 5 of the 6 privacy tests, and the new one passes all 6.
 
 The full story, with the failures, is in [notes.md](notes.md).
 
@@ -119,7 +119,7 @@ The full story, with the failures, is in [notes.md](notes.md).
 |---|---|
 | `recorder.py` | Saves each break with its error and values |
 | `investigator.py` | Asks the model for the guilty line |
-| `test_recorder.py` | Checks that private values are hidden and useful clues stay |
+| `test_recorder.py` | Checks that private values are hidden, useful clues stay and no break is lost |
 | `score.py` | Marks the answers against the answer sheet |
 | `make_breaks.py` | Breaks the apps on purpose |
 | `check_fixes.py` | Puts each suggested fix into the app and tests it |

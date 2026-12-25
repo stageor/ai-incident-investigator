@@ -56,22 +56,25 @@ def useful_clues():
     return shipping_cost + price
 
 
-# breaks app, reads what recorder saved, then removes that test file
-def saved_text(address):
+# breaks app, reads every file recorder saved, then removes those test files
+def break_app(address, how_many_times):
     files_before = os.listdir("incidents")
-    browser.get(address)
+    for number in range(how_many_times):
+        browser.get(address)
 
-    new_files = []
+    saved_texts = []
     for file_name in os.listdir("incidents"):
         if file_name not in files_before:
-            new_files.append(file_name)
-    assert len(new_files) == 1
+            with open("incidents/" + file_name) as incident_file:
+                saved_texts.append(incident_file.read())
+            os.remove("incidents/" + file_name)
+    return saved_texts
 
-    file_path = "incidents/" + new_files[0]
-    with open(file_path) as incident_file:
-        text = incident_file.read()
-    os.remove(file_path)
-    return text
+
+def saved_text(address):
+    saved_texts = break_app(address, 1)
+    assert len(saved_texts) == 1
+    return saved_texts[0]
 
 
 def test_password_is_removed_everywhere():
@@ -100,6 +103,11 @@ def test_phone_and_card_number_inside_note_are_hidden():
     text = saved_text("/inside-note")
     assert "87 000 1234" not in text
     assert "4000 0000" not in text
+
+
+def test_breaks_in_same_second_are_all_saved():
+    saved_texts = break_app("/inside-error", 20)
+    assert len(saved_texts) == 20
 
 
 # hiding too much is also bad, ai needs these clues

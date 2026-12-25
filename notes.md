@@ -73,3 +73,11 @@
 - also: one test checks useful clues stay, because hiding too much makes ai blind
 - also: compared text sent to ai for all 24 breaks, before and after. it is exactly same, so exam score is still valid
 - be careful: names of people are not hidden. before using app of any other person, tell them this
+
+## 10. breaks were lost when they came together
+
+- what broke: 20 breaks in same second gave only 1 saved file, 19 were lost
+- why: file name had time only up to seconds, so each new file replaced one before it
+- fix: file name now has millionth part of second also
+- result: new test breaks app 20 times quickly, all 20 files are saved
+- also: make_breaks.py does not need to wait between breaks now. 24 breaks took 28 seconds before, now about 1 second

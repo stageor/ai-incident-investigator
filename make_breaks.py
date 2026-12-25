@@ -1,6 +1,5 @@
 import json
 import sys
-import time
 
 from fastapi.testclient import TestClient
 
@@ -29,6 +28,3 @@ for case in answer_sheet:
         print("  ", address, "->", browser.get(address).status_code)
 
     print("  ", case["address"], "->", browser.get(case["address"]).status_code)
-
-    # file names use seconds, so wait to keep each file separate
-    time.sleep(1.1)

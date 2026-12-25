@@ -115,7 +115,8 @@ def collect_details(error):
 
 # runs by itself each time app breaks, saves that break as one file
 def save_incident(request, error):
-    time_now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    # %f is millionth part of second, so two breaks do not get same file name
+    time_now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
     error_text = "".join(traceback.format_exception(error))
     app_file, saved_values, private_values = collect_details(error)
 
