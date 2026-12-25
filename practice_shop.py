@@ -1,35 +1,11 @@
-import json
-import os
-import traceback
-from datetime import datetime
-
 from fastapi import FastAPI
-from fastapi.responses import PlainTextResponse
+
+from recorder import watch_app
 
 shop_app = FastAPI()
+watch_app(shop_app)
 
 product_prices = {"tea": 3, "coffee": 4, "sandwich": 6}
-
-os.makedirs("incidents", exist_ok=True)
-
-
-# runs by itself each time app breaks, saves that break as one file
-@shop_app.exception_handler(Exception)
-def save_incident(request, error):
-    time_now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    error_text = "".join(traceback.format_exception(error))
-
-    incident = {
-        "time": time_now,
-        "address": request.url.path,
-        "error_lines": error_text.splitlines(),
-    }
-
-    file_name = "incidents/incident_" + time_now + ".json"
-    with open(file_name, "w") as incident_file:
-        json.dump(incident, incident_file, indent=4)
-
-    return PlainTextResponse("Internal Server Error", status_code=500)
 
 
 @shop_app.get("/")

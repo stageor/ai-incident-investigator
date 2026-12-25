@@ -2,109 +2,109 @@
     {
         "break_name": "product not in shop",
         "kind": "easy",
-        "group": "practice",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/price/cake",
-        "right_lines": [42],
+        "right_lines": [18],
         "right_reason": "app never checks if shop sells product before looking up price"
     },
     {
         "break_name": "price saved as text",
         "kind": "hard",
-        "group": "practice",
+        "app_file": "practice_shop.py",
         "open_first": ["/set-price/tea/10"],
         "address": "/bill/tea",
-        "right_lines": [57, 58],
+        "right_lines": [33, 34],
         "right_reason": "new price comes from web address as text and is saved without turning it into number"
     },
     {
         "break_name": "bill split between zero people",
         "kind": "easy",
-        "group": "practice",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/split-bill/coffee/0",
-        "right_lines": [65],
+        "right_lines": [41],
         "right_reason": "app never checks if number of people is zero before dividing"
     },
     {
         "break_name": "menu counts one product too many",
         "kind": "hard",
-        "group": "practice",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/menu",
-        "right_lines": [73],
+        "right_lines": [49],
         "right_reason": "loop goes one step past end of list because of + 1"
     },
     {
         "break_name": "no orders yet",
         "kind": "easy",
-        "group": "practice",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/last-order",
-        "right_lines": [89],
+        "right_lines": [65],
         "right_reason": "app never checks if order list is empty before taking last one"
     },
     {
         "break_name": "address saved under wrong name",
         "kind": "hard",
-        "group": "practice",
+        "app_file": "practice_shop.py",
         "open_first": ["/add-customer/manu/limerick"],
         "address": "/customer/manu",
-        "right_lines": [98],
+        "right_lines": [74],
         "right_reason": "address is saved as adress, so app cannot find it later"
     },
     {
         "break_name": "delivery limit saved as text",
         "kind": "hard",
-        "group": "new",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/delivery/sandwich",
-        "right_lines": [108],
+        "right_lines": [84],
         "right_reason": "limit is written in quotes, so it is text and cannot be compared with number"
     },
     {
         "break_name": "receipt gets values in wrong order",
         "kind": "hard",
-        "group": "new",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/receipt/coffee",
-        "right_lines": [127],
+        "right_lines": [103],
         "right_reason": "price and product name are swapped when function is called"
     },
     {
         "break_name": "tax function gives nothing back",
         "kind": "hard",
-        "group": "new",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/price-with-tax/coffee",
-        "right_lines": [131, 132],
+        "right_lines": [107, 108],
         "right_reason": "add_tax calculates price but forgets to return it"
     },
     {
         "break_name": "quantity typed as word",
         "kind": "easy",
-        "group": "new",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/buy/coffee/two",
-        "right_lines": [145],
+        "right_lines": [121],
         "right_reason": "app never checks if quantity is number before turning it into number"
     },
     {
         "break_name": "customer does not exist",
         "kind": "easy",
-        "group": "new",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/customer/jian",
-        "right_lines": [104],
+        "right_lines": [80],
         "right_reason": "app never checks if customer exists before looking them up"
     },
     {
         "break_name": "opening hours file is missing",
         "kind": "easy",
-        "group": "new",
+        "app_file": "practice_shop.py",
         "open_first": [],
         "address": "/opening-hours",
-        "right_lines": [151],
+        "right_lines": [127],
         "right_reason": "app never checks if file exists before opening it"
     }
 ]

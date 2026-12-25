@@ -1,12 +1,18 @@
 import json
 import os
+import sys
 import time
 from datetime import datetime
 
 from investigator import ask_ai, best_question, model_name, read_incident, thinking_level
 
-# add more question names here to compare them
-questions_to_test = [best_question]
+# old question is here too, to see how much better new one is
+questions_to_test = ["1_current", best_question]
+
+# word after score.py says which exam to use
+exam_file = "answer_sheet.json"
+if len(sys.argv) > 1:
+    exam_file = sys.argv[1]
 
 
 # finds first number after given words
@@ -28,14 +34,14 @@ def find_line_number(text, words_before):
     return int(digits)
 
 
-# finds newest saved break for one address
-def find_incident(address):
+# finds newest saved break for one address in one app
+def find_incident(app_file, address):
     newest_match = "not found"
     for incident_name in sorted(os.listdir("incidents")):
         if incident_name.endswith(".json"):
             with open("incidents/" + incident_name) as incident_file:
                 incident = json.load(incident_file)
-            if incident["address"] == address:
+            if incident.get("app_file") == app_file and incident["address"] == address:
                 newest_match = incident_name
     return newest_match
 
@@ -44,7 +50,7 @@ def print_score(name, easy_right, hard_right):
     print(name.ljust(18), "easy", easy_right, "out of", how_many["easy"], "  hard", hard_right, "out of", how_many["hard"], "  total", easy_right + hard_right, "out of", len(answer_sheet))
 
 
-with open("answer_sheet.json") as sheet_file:
+with open(exam_file) as sheet_file:
     answer_sheet = json.load(sheet_file)
 
 how_many = {"easy": 0, "hard": 0}
@@ -52,7 +58,7 @@ rules_right = {"easy": 0, "hard": 0}
 all_clues = []
 
 for case in answer_sheet:
-    incident_name = find_incident(case["address"])
+    incident_name = find_incident(case["app_file"], case["address"])
     if incident_name == "not found":
         print("no saved break for", case["address"], "so run make_breaks.py first")
         raise SystemExit
@@ -99,7 +105,7 @@ for question_name in questions_to_test:
 os.makedirs("results", exist_ok=True)
 result_file_name = "results/" + datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".json"
 with open(result_file_name, "w") as result_file:
-    json.dump({"model": model_name, "thinking": thinking_level, "answers": saved_answers}, result_file, indent=4)
+    json.dump({"exam": exam_file, "model": model_name, "thinking": thinking_level, "answers": saved_answers}, result_file, indent=4)
 
 print("full answers saved in", result_file_name)
 print()

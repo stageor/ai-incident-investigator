@@ -1,35 +1,34 @@
 import json
+import sys
 import time
-import urllib.error
-import urllib.request
 
-shop_address = "http://127.0.0.1:8000"
+from fastapi.testclient import TestClient
 
+from library import library_app
+from practice_shop import shop_app
 
-def open_address(address):
-    try:
-        urllib.request.urlopen(shop_address + address)
-        return "opened fine"
-    except urllib.error.HTTPError as problem:
-        return "broke with error " + str(problem.code)
+# test client opens addresses without starting real server
+browsers = {
+    "practice_shop.py": TestClient(shop_app, raise_server_exceptions=False),
+    "library.py": TestClient(library_app, raise_server_exceptions=False),
+}
 
+# word after make_breaks.py says which exam to use
+exam_file = "answer_sheet.json"
+if len(sys.argv) > 1:
+    exam_file = sys.argv[1]
 
-with open("answer_sheet.json") as sheet_file:
+with open(exam_file) as sheet_file:
     answer_sheet = json.load(sheet_file)
 
-try:
-    open_address("/")
-except urllib.error.URLError:
-    print("shop is not running, start it first")
-    raise SystemExit
-
 for case in answer_sheet:
+    browser = browsers[case["app_file"]]
     print("break:", case["break_name"])
 
     for address in case["open_first"]:
-        print("  ", address, "->", open_address(address))
+        print("  ", address, "->", browser.get(address).status_code)
 
-    print("  ", case["address"], "->", open_address(case["address"]))
+    print("  ", case["address"], "->", browser.get(case["address"]).status_code)
 
     # file names use seconds, so wait to keep each file separate
     time.sleep(1.1)

@@ -1,0 +1,24 @@
+An app broke. Explain why this one error happened.
+
+Full code of the app, with line numbers:
+APP_CODE
+The error to explain:
+Address opened: ADDRESS
+Where it broke: WHERE_IT_BROKE
+Code that broke: CODE_THAT_BROKE
+Error: WHAT_WENT_WRONG
+Values at the moment it broke:
+SAVED_VALUES
+
+This app can have other mistakes too. Ignore them, explain only this error.
+Decide which line is guilty like this:
+- If the wrong value is in the address that was opened, the line that broke is guilty, because it did not check the value first.
+- If another line made or saved a wrong value, that other line is guilty. It can be above or below the line that broke.
+- If nothing else is wrong, the line that broke is guilty.
+The guilty line must be the same line that your fix changes.
+
+Answer in exactly four short lines, in simple words:
+Wrong value: what was wrong and where it came from
+Reason: why it broke
+Guilty line: the line number and its code
+Fix: the corrected line

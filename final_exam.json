@@ -1,0 +1,110 @@
+[
+    {
+        "break_name": "book is not in library",
+        "kind": "easy",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/book/hamlet",
+        "right_lines": [30],
+        "right_reason": "app never checks if book exists before looking it up"
+    },
+    {
+        "break_name": "one book has no copies number",
+        "kind": "hard",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/copies/ulysses",
+        "right_lines": [15],
+        "right_reason": "copies is missing where ulysses is written, other books have it"
+    },
+    {
+        "break_name": "shelf number too big",
+        "kind": "easy",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/shelf/9",
+        "right_lines": [43],
+        "right_reason": "app never checks if shelf number is inside list"
+    },
+    {
+        "break_name": "loan days saved as text",
+        "kind": "hard",
+        "app_file": "library.py",
+        "open_first": ["/borrow/asha/dune/14"],
+        "address": "/days-left/asha",
+        "right_lines": [48, 51],
+        "right_reason": "days come from web address as text and are saved without turning them into number"
+    },
+    {
+        "break_name": "name without family name",
+        "kind": "easy",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/register/prince",
+        "right_lines": [64],
+        "right_reason": "app never checks if name has two parts before splitting it"
+    },
+    {
+        "break_name": "find member gives back only name",
+        "kind": "hard",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/member/liam",
+        "right_lines": [72],
+        "right_reason": "function gives back only name, it should give back whole member"
+    },
+    {
+        "break_name": "reading plan starts at week zero",
+        "kind": "hard",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/reading-plan/dune",
+        "right_lines": [86],
+        "right_reason": "loop starts at 0, so pages are divided by zero"
+    },
+    {
+        "break_name": "max is used as number",
+        "kind": "hard",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/longest-book",
+        "right_lines": [25],
+        "right_reason": "number was saved under name max, so built in max function is gone"
+    },
+    {
+        "break_name": "nobody is waiting",
+        "kind": "easy",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/shortest-wait",
+        "right_lines": [102],
+        "right_reason": "app never checks if waiting list is empty before taking smallest"
+    },
+    {
+        "break_name": "event date is 30 february",
+        "kind": "hard",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/next-event",
+        "right_lines": [24],
+        "right_reason": "date is written wrong, there is no 30 february"
+    },
+    {
+        "break_name": "contact setting is missing",
+        "kind": "easy",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/contact",
+        "right_lines": [114],
+        "right_reason": "app never checks if setting exists before reading it"
+    },
+    {
+        "break_name": "review website is down",
+        "kind": "easy",
+        "app_file": "library.py",
+        "open_first": [],
+        "address": "/reviews/dune",
+        "right_lines": [120],
+        "right_reason": "app never handles other website being down"
+    }
+]

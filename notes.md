@@ -43,4 +43,15 @@
 - what broke: price saved as text is still wrong. ai said delivery charge should become text "2"
 - why it is bad advice: then bill for tea is "10" and "2" joined together, so customer pays 102, not 12
 - why, my guess: ai cannot see what was inside price when app broke, so it has to guess
-- fix: not done yet. plan is to save values too, not only error
+- fix: new file recorder.py saves values inside our functions when app breaks, so ai can see price was text '10'
+- also: recorder hides values with names like password or token. it checks names only, so private things inside dictionary are still saved. must fix before using real apps
+- also: recorder is in own file now, so any other app can use it with one line
+- result: score stayed 11 out of 12, but advice got better. before, customer paid 102. now ai sees price is text '10' and turns it into number before adding, so this bill is right
+- why it is still wrong: bad price stays saved in shop, so other pages like split bill still break. real fix is where price is saved
+
+## 7. final exam
+
+- why: i picked best question using 12 practice breaks, so i need breaks it never saw
+- what: new app, library.py, with 12 new breaks. right answers are saved in git before running it
+- rule: after this i do not change question while looking at these 12. if i change it, i need new exam again
+- result: not tested yet
