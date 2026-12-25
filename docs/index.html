@@ -50,7 +50,9 @@ h1 span { display: block; }
 .facts dd { margin: 0; font: 400 14px/1.65 var(--mono); overflow-wrap: anywhere; }
 .story { font: 300 27px/1.25 var(--show); letter-spacing: -0.015em; margin: 0 0 1.4rem; }
 
-.code-title { display: flex; justify-content: space-between; gap: 1rem; font-size: 14px; color: var(--soft); margin: 0 0 0.5rem; }
+.code-title { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 14px; color: var(--soft); margin: 0 0 0.5rem; }
+.code-title .how { margin-left: auto; }
+.code-title button { border: 0; padding: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .code { position: relative; height: 27rem; overflow: auto; border: 1px solid var(--rule); border-radius: 10px; font: 400 13.5px/1.75 var(--mono); }
 .code-inner { width: max-content; min-width: 100%; padding: 0.6rem 0; }
 .line { display: flex; padding-right: 1.2rem; white-space: pre; cursor: pointer; }
@@ -134,7 +136,7 @@ code { font: 400 0.88em/1.6 var(--mono); }
     <section aria-live="off">
       <h2 class="story" id="story"></h2>
       <dl class="facts" id="facts"></dl>
-      <div class="code-title"><span>library.py</span><span>Click a line to guess</span></div>
+      <div class="code-title"><span>library.py</span><button type="button" id="jump"></button><span class="how">Click a line to guess</span></div>
       <div class="code" id="code" role="listbox" tabindex="0" aria-label="Code of the library app. Use the arrow keys to move and Enter to guess."></div>
       <div class="ask">
         <button type="button" id="ask">Ask the Investigator</button>
@@ -172,6 +174,7 @@ const pickList = document.getElementById("pick-list");
 const pickSelect = document.getElementById("pick-select");
 const codeBox = document.getElementById("code");
 const askButton = document.getElementById("ask");
+const jumpButton = document.getElementById("jump");
 const hint = document.getElementById("hint");
 const answerBox = document.getElementById("answer");
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -281,6 +284,7 @@ function openBreak(number) {
   }
   pickSelect.value = String(number);
   askButton.textContent = "Ask the Investigator";
+  jumpButton.textContent = "Go to line " + story.broken_line;
   answerBox.innerHTML = "";
   codeBox.removeAttribute("aria-activedescendant");
   paintLines();
@@ -323,6 +327,7 @@ codeBox.addEventListener("keydown", event => {
     makeGuess(activeLine);
   }
 });
+jumpButton.addEventListener("click", () => scrollToLine(demo.breaks[chosen].broken_line, true));
 askButton.addEventListener("click", () => {
   if (!answered) {
     showAnswer();
