@@ -54,4 +54,6 @@
 - why: i picked best question using 12 practice breaks, so i need breaks it never saw
 - what: new app, library.py, with 12 new breaks. right answers are saved in git before running it
 - rule: after this i do not change question while looking at these 12. if i change it, i need new exam again
-- result: not tested yet
+- result: 12 out of 12. older question got 8, simple rules got 6. it also found loan days saved as text, same kind of mistake it missed in shop
+- be careful: score checks only guilty line. at least 2 of 12 fixes would not work. for missing book it says use books.get(book_id), but then next line breaks. for review website it guesses other port
+- be careful: both apps are small and i wrote breaks myself. real apps will be harder
