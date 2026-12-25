@@ -88,12 +88,20 @@ python3 -m venv .venv
 .venv/bin/python check_fixes.py
 ```
 
+7. Check that private values are hidden:
+
+```
+.venv/bin/python -m pytest
+```
+
 ## What I learned
 
 - **Speed:** the first version took almost 4 minutes for each answer. Turning off the model's long thinking brought it down to about 10 seconds with the same score.
 - **Regressions:** one better question fixed two answers and broke another, so every change is now tested on all breaks, not only the failed ones.
 - **Change one thing at a time:** comparing questions that differ in only one way showed that one clear rule raised the practice score from 8 to 11 of 12.
 - **Evidence:** without the saved values, the model gave advice that would charge a customer 102 instead of 12.
+
+- **Privacy:** hiding a value by its name was not enough. The same password was also in the page address and in the error message. The old recorder failed 5 of the 6 tests, and the new one passes all 6.
 
 The full story, with the failures, is in [notes.md](notes.md).
 
@@ -103,7 +111,7 @@ The full story, with the failures, is in [notes.md](notes.md).
 - The score checks the guilty line, not the fix. 3 of the 12 fixes did not work.
 - The live page replays saved answers from a real run, because the model runs on a laptop.
 - The whole app is sent to the model each time, so a big app would not fit.
-- The recorder hides private values by their name only.
+- The recorder hides passwords, emails, phone numbers and card numbers, but not people's names. It can miss private data that has an unusual name and an unusual shape.
 
 ## Files
 
@@ -111,6 +119,7 @@ The full story, with the failures, is in [notes.md](notes.md).
 |---|---|
 | `recorder.py` | Saves each break with its error and values |
 | `investigator.py` | Asks the model for the guilty line |
+| `test_recorder.py` | Checks that private values are hidden and useful clues stay |
 | `score.py` | Marks the answers against the answer sheet |
 | `make_breaks.py` | Breaks the apps on purpose |
 | `check_fixes.py` | Puts each suggested fix into the app and tests it |

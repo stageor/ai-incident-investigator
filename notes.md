@@ -63,3 +63,13 @@
 - problem: model runs on my laptop, and good servers for it cost money
 - what i did: page replays saved answers from real run. visitor guesses guilty line first, then sees answer
 - be careful: page says clearly that answers are saved, so nobody thinks model is running there
+
+## 9. private values were saved in file
+
+- what broke: recorder checked only name of value. password inside dictionary was saved, and same password was also in page address and in error message
+- why: private thing can be in many places, i was looking at only one
+- fix: recorder now looks inside dictionaries and lists. when it finds private value, it removes that value from all saved text. it also finds emails and long numbers by how they look
+- result: wrote 6 tests with pytest, using made up values. old recorder failed 5 of them, new one passes all 6
+- also: one test checks useful clues stay, because hiding too much makes ai blind
+- also: compared text sent to ai for all 24 breaks, before and after. it is exactly same, so exam score is still valid
+- be careful: names of people are not hidden. before using app of any other person, tell them this
