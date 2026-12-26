@@ -1,0 +1,29 @@
+An app broke. Repair it.
+
+Code of the app, with line numbers:
+APP_CODE
+The error to repair:
+Address opened: ADDRESS
+Where it broke: WHERE_IT_BROKE
+Code that broke: CODE_THAT_BROKE
+Error: WHAT_WENT_WRONG
+Values at the moment it broke:
+SAVED_VALUES
+Shared data at the moment it broke. It can be different from the code, because the app changes it while running:
+SHARED_VALUES
+
+This app can have other mistakes too. Ignore them, repair only this error.
+Rules for a good repair:
+- Repair the line that made or saved the wrong value, not the line where it broke. If the wrong value is in the address that was opened, check it where it is used.
+- Never invent data. If something does not exist, the page must say so in a clear message.
+- Change as few lines as possible. All other pages must answer the same as before.
+
+Your change will be tested in a copy of the app. If it does not work, you will see why and can try again.
+
+Answer in exactly this form. The new code replaces all lines from the first number to the last number:
+Reason: one short sentence, why it broke
+File: the name of the file
+Lines: first-last
+```python
+the new code for these lines, without line numbers
+```

@@ -1,0 +1,271 @@
+{
+  "apps": {
+    "practice_shop.py": {
+      "app_name": "shop_app",
+      "healthy_visits": [
+        [
+          "/"
+        ],
+        [
+          "/price/tea"
+        ],
+        [
+          "/bill/coffee"
+        ],
+        [
+          "/split-bill/sandwich/2"
+        ],
+        [
+          "/order/tea",
+          "/last-order"
+        ],
+        [
+          "/add-customer/emma/cork"
+        ],
+        [
+          "/buy/coffee/3"
+        ]
+      ]
+    },
+    "library.py": {
+      "app_name": "library_app",
+      "healthy_visits": [
+        [
+          "/book/dune"
+        ],
+        [
+          "/copies/dune"
+        ],
+        [
+          "/shelf/1"
+        ],
+        [
+          "/register/mary-smith"
+        ],
+        [
+          "/member/nobody"
+        ],
+        [
+          "/borrow/a/dune/7",
+          "/borrow/b/emma/7",
+          "/borrow/c/dune/7",
+          "/borrow/d/emma/7"
+        ]
+      ]
+    }
+  },
+  "breaks": [
+    {
+      "break_name": "product not in shop",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/price/cake",
+      "must_not_have": [
+        "\"price\":0",
+        "\"price\":3",
+        "\"price\":4",
+        "\"price\":6"
+      ]
+    },
+    {
+      "break_name": "price saved as text",
+      "app_file": "practice_shop.py",
+      "open_first": [
+        "/set-price/tea/10"
+      ],
+      "address": "/bill/tea",
+      "must_have": [
+        "\"bill\":12"
+      ]
+    },
+    {
+      "break_name": "bill split between zero people",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/split-bill/coffee/0"
+    },
+    {
+      "break_name": "menu counts one product too many",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/menu",
+      "must_have": [
+        "[\"tea\",\"coffee\",\"sandwich\"]"
+      ]
+    },
+    {
+      "break_name": "no orders yet",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/last-order",
+      "must_not_have": [
+        "\"last_order\":\"tea\""
+      ]
+    },
+    {
+      "break_name": "address saved under wrong name",
+      "app_file": "practice_shop.py",
+      "open_first": [
+        "/add-customer/manu/limerick"
+      ],
+      "address": "/customer/manu",
+      "must_have": [
+        "limerick"
+      ]
+    },
+    {
+      "break_name": "delivery limit saved as text",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/delivery/sandwich",
+      "must_have": [
+        "\"delivery\":2"
+      ]
+    },
+    {
+      "break_name": "receipt gets values in wrong order",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/receipt/coffee",
+      "must_have": [
+        "COFFEE costs 4"
+      ]
+    },
+    {
+      "break_name": "tax function gives nothing back",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/price-with-tax/coffee",
+      "must_have": [
+        "4.92"
+      ]
+    },
+    {
+      "break_name": "quantity typed as word",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/buy/coffee/two",
+      "must_not_have": [
+        "\"total\":0",
+        "\"total\":4"
+      ]
+    },
+    {
+      "break_name": "customer does not exist",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/customer/jian"
+    },
+    {
+      "break_name": "opening hours file is missing",
+      "app_file": "practice_shop.py",
+      "open_first": [],
+      "address": "/opening-hours",
+      "must_not_have": [
+        "9:00",
+        "09:00"
+      ]
+    },
+    {
+      "break_name": "book is not in library",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/book/hamlet",
+      "must_not_have": [
+        "Dune",
+        "Emma",
+        "Ulysses",
+        "\"pages\":0"
+      ]
+    },
+    {
+      "break_name": "one book has no copies number",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/copies/ulysses"
+    },
+    {
+      "break_name": "shelf number too big",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/shelf/9",
+      "must_not_have": [
+        "history",
+        "science",
+        "poems"
+      ]
+    },
+    {
+      "break_name": "loan days saved as text",
+      "app_file": "library.py",
+      "open_first": [
+        "/borrow/asha/dune/14"
+      ],
+      "address": "/days-left/asha",
+      "must_have": [
+        "\"days_left\":13"
+      ]
+    },
+    {
+      "break_name": "name without family name",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/register/prince"
+    },
+    {
+      "break_name": "find member gives back only name",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/member/liam",
+      "must_have": [
+        "\"joined\":2024"
+      ]
+    },
+    {
+      "break_name": "reading plan starts at week zero",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/reading-plan/dune",
+      "must_have": [
+        "206",
+        "137.33"
+      ]
+    },
+    {
+      "break_name": "max is used as number",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/longest-book",
+      "must_have": [
+        "730"
+      ]
+    },
+    {
+      "break_name": "nobody is waiting",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/shortest-wait",
+      "must_not_have": [
+        "\"shortest_wait\":0"
+      ]
+    },
+    {
+      "break_name": "event date is 30 february",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/next-event"
+    },
+    {
+      "break_name": "contact setting is missing",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/contact"
+    },
+    {
+      "break_name": "review website is down",
+      "app_file": "library.py",
+      "open_first": [],
+      "address": "/reviews/dune"
+    }
+  ]
+}

@@ -65,7 +65,20 @@ def read_incident(incident_name):
     return clues
 
 
-def ask_ai(clues, question_name):
+# finds newest saved break for one address in one app
+def find_incident(app_file, address):
+    newest_match = "not found"
+    for incident_name in sorted(os.listdir("incidents")):
+        if incident_name.endswith(".json"):
+            with open("incidents/" + incident_name) as incident_file:
+                incident = json.load(incident_file)
+            if incident.get("main_file", incident.get("app_file")) == app_file and incident["address"] == address:
+                newest_match = incident_name
+    return newest_match
+
+
+# puts real details in place of capital words
+def fill_question(clues, question_name):
     with open(os.path.join(questions_folder, question_name + ".txt")) as question_file:
         question = question_file.read()
 
@@ -73,7 +86,6 @@ def ask_ai(clues, question_name):
     if len(left_out) > 0:
         print("these files did not fit:", ", ".join(left_out))
 
-    # put real details in place of capital words
     question = question.replace("ADDRESS", clues["address"])
     question = question.replace("WHERE_IT_BROKE", clues["where_it_broke"])
     question = question.replace("CODE_THAT_BROKE", clues["code_that_broke"])
@@ -81,6 +93,11 @@ def ask_ai(clues, question_name):
     question = question.replace("SAVED_VALUES", clues["values"])
     question = question.replace("SHARED_VALUES", clues["shared_values"])
     question = question.replace("APP_CODE", app_code)
+    return question
+
+
+def ask_ai(clues, question_name):
+    question = fill_question(clues, question_name)
 
     chosen_model = model_name
     if len(clues["app_files"]) > 1:

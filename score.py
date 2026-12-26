@@ -4,7 +4,7 @@ import sys
 import time
 from datetime import datetime
 
-from investigator import ask_ai, best_question, many_files_question, model_name, read_incident, thinking_level
+from investigator import ask_ai, best_question, find_incident, many_files_question, model_name, read_incident, thinking_level
 from real_app import find_saved_break, project_folder
 
 # old question is here too, to see how much better new one is
@@ -50,18 +50,6 @@ def is_right(text, line_number, case):
     # ai can write only crud.py in place of shortener_app/crud.py, that is fine
     right_file = os.path.basename(case.get("right_file", ""))
     return right_file in text and line_number in case["right_lines"]
-
-
-# finds newest saved break for one address in one app
-def find_incident(app_file, address):
-    newest_match = "not found"
-    for incident_name in sorted(os.listdir("incidents")):
-        if incident_name.endswith(".json"):
-            with open("incidents/" + incident_name) as incident_file:
-                incident = json.load(incident_file)
-            if incident.get("main_file", incident.get("app_file")) == app_file and incident["address"] == address:
-                newest_match = incident_name
-    return newest_match
 
 
 # each copy of real app is in its own folder, other apps are in main folder

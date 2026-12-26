@@ -5,3 +5,4 @@ __pycache__/
 incidents/
 .pytest_cache/
 real_app_copies/
+fix_copies/

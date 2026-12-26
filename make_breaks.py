@@ -23,6 +23,10 @@ if len(sys.argv) > 1:
 with open(exam_file) as sheet_file:
     answer_sheet = json.load(sheet_file)
 
+# file for fix agent has breaks inside, other files are only breaks
+if "breaks" in answer_sheet:
+    answer_sheet = answer_sheet["breaks"]
+
 for case in answer_sheet:
     print("break:", case["break_name"])
 
