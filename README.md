@@ -1,10 +1,37 @@
 # AI Incident Investigator
 
+[![test](https://github.com/stageor/ai-incident-investigator/actions/workflows/test.yml/badge.svg)](https://github.com/stageor/ai-incident-investigator/actions/workflows/test.yml)
+
 When an app breaks, the error message shows the line where it broke. Often the real mistake is on a different line. This project finds the guilty line and explains the reason in simple words. Then an agent writes a repair, tests it in a closed box and tries again if it does not work.
 
-**[Try the live page](https://stageor.github.io/ai-incident-investigator/)**: pick a break, guess the guilty line, then see what the Investigator found.
-
 It runs on a laptop with a free local model. There is no API key and no cost, and the code never leaves the computer.
+
+**[Try the live page](https://stageor.github.io/ai-incident-investigator/)** | **[How it works](#how-it-works)** | **[What broke and how I fixed it](notes.md)**
+
+<a href="https://stageor.github.io/ai-incident-investigator/"><img src="docs/picture.png" width="760" alt="The error message points to line 58. The Investigator points to line 51, where the number of days was saved as text"></a>
+
+*The error message points to line 58. The guilty line is 51.*
+
+## In short
+
+| Exam on code it had never seen | Simple rules, no AI | This project |
+|---|---|---|
+| Find the guilty line: library app, 12 breaks | 6 | **12, 12 and 12** |
+| Find the guilty line: app by Real Python, 11 breaks | 5 | **11, 10 and 11** |
+| Repair the app: cinema app, 20 breaks | not tested | **18, 18 and 19** |
+
+Every exam ran three times, and the right answers were committed before the first run.
+
+### Built with
+
+| Tool | What it does here |
+|---|---|
+| Python | the whole program |
+| FastAPI | the apps that get broken, and the recorder that watches them |
+| gemma4:12b | the AI model that finds the line and writes the repair |
+| Ollama | runs this model on a laptop, free |
+| Docker | the closed box where new code is tested |
+| pytest | 29 tests. GitHub runs them after every push, but not the ones that need the closed box |
 
 ## Example
 
@@ -37,7 +64,8 @@ The fixes are weaker than the lines. When all 12 suggested fixes were put into t
 
 On the 12 practice breaks used while building it, the final version found 11 of 12. One answer takes about 7 to 9 seconds on a MacBook Air with 24 GB of memory.
 
-### An app I did not write
+<details>
+<summary><b>An app I did not write: 32 of 33 answers right</b></summary>
 
 The last exam is a [URL shortener by Real Python](https://github.com/realpython/materials/tree/master/fastapi-url-shortener), with 7 files of code and a database. A program tried 139 small mistakes in it. 86 of them broke a page, and it picked 11 by chance. The right answers were committed before the test ran, in the commit "write real app exam before running it".
 
@@ -50,7 +78,10 @@ It named the right file and the right line 32 times out of 33. All 32 suggested 
 
 There is only one mistake in the app at a time. The gym app below has several mistakes at the same time, and it is harder.
 
-### Apps with many files
+</details>
+
+<details>
+<summary><b>Apps with many files: practice, not an exam</b></summary>
 
 A small gym app, split into 6 files, was used to teach the Investigator to work across files. Here it must name the right file and the right line. This is practice, not an exam: the question to the model was improved while looking at these 8 breaks.
 
@@ -61,6 +92,8 @@ A small gym app, split into 6 files, was used to teach the Investigator to work 
 | **Final version, three runs** | **3, 3 and 3 of 3** | **4, 4 and 3 of 5** | **7, 7 and 6 of 8** |
 
 The model does not always give the same answer to the same question, so a difference of one break can be luck. The gain over the first question is small and not proven yet. In this app it always misses a function that forgets to return its result, but it found the same kind of mistake in the real app. One answer takes about 25 seconds.
+
+</details>
 
 ### Repairing the app
 
@@ -115,6 +148,17 @@ watch_app(my_app)
 | A person reads every repair | 4 of 60 repairs passed the test and were still wrong | Putting repairs into the app by itself |
 
 **What a big company would need:** a list of breaks that wait, so that a hundred breaks in one minute do not start a hundred repairs. The same break should be repaired once, not each time it happens. And only the files that matter should go to the model, because a big app does not fit into one question.
+
+## Limits
+
+- It is tested on five small apps. The biggest one has 233 lines. Bigger apps will be harder.
+- In the real app exam, a program made the mistakes, one at a time. Mistakes made by people can be harder to find.
+- The first exams check the guilty line, not the fix. In the library app, 3 of the 12 fixes did not work.
+- I wrote the cinema app and its 20 mistakes myself, and some are the same kind as in the practice.
+- The agent only knows that pages which worked before must answer the same. It does not know if a new answer is true.
+- The live page replays saved answers from a real run, because the model runs on a laptop.
+- Only about 9,000 letters of code are sent for an app with many files. Files that do not fit are left out, and their names are printed.
+- The recorder hides passwords, emails, phone numbers and card numbers, but not people's names. It can miss private data that has an unusual name and an unusual shape.
 
 ## Run it
 
@@ -186,7 +230,8 @@ docker build -t incident-box box
 .venv/bin/python -m pytest
 ```
 
-## What I learned
+<details>
+<summary><b>What I learned</b></summary>
 
 - **Speed:** the first version took almost 4 minutes for each answer. Turning off the model's long thinking brought it down to about 10 seconds with the same score.
 - **Regressions:** one better question fixed two answers and broke another, so every change is now tested on all breaks, not only the failed ones.
@@ -200,18 +245,10 @@ docker build -t incident-box box
 
 The full story, with the failures, is in [notes.md](notes.md).
 
-## Limits
+</details>
 
-- It is tested on five small apps. The biggest one has 233 lines. Bigger apps will be harder.
-- In the real app exam, a program made the mistakes, one at a time. Mistakes made by people can be harder to find.
-- The first exams check the guilty line, not the fix. In the library app, 3 of the 12 fixes did not work.
-- I wrote the cinema app and its 20 mistakes myself, and some are the same kind as in the practice.
-- The agent only knows that pages which worked before must answer the same. It does not know if a new answer is true.
-- The live page replays saved answers from a real run, because the model runs on a laptop.
-- Only about 9,000 letters of code are sent for an app with many files. Files that do not fit are left out, and their names are printed.
-- The recorder hides passwords, emails, phone numbers and card numbers, but not people's names. It can miss private data that has an unusual name and an unusual shape.
-
-## Files
+<details>
+<summary><b>What each file does</b></summary>
 
 | File | What it does |
 |---|---|
@@ -241,3 +278,5 @@ The full story, with the failures, is in [notes.md](notes.md).
 | `questions/` | Each version of the question to the model |
 | `results/` | Every answer the model gave |
 | `notes.md` | What broke and how I fixed it |
+
+</details>
