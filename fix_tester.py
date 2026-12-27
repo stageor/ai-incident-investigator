@@ -1,3 +1,4 @@
+import itertools
 import json
 import os
 import shutil
@@ -17,38 +18,66 @@ class BoxProblem(Exception):
     pass
 
 
-# reads file name, line numbers and new code from answer of ai. second thing says what is wrong with answer
-def read_change(ai_answer, app_files):
+# finds which file of app ai means, it can write only library.py in place of full name
+def find_file(written_name, app_files):
+    for app_file in app_files:
+        if os.path.basename(app_file) == os.path.basename(written_name.strip(" `")):
+            return app_file
+    return ""
+
+
+# reads all changes from answer of ai. each change has file, line numbers and new code
+# second thing says what is wrong with answer
+def read_changes(ai_answer, app_files):
+    changes = []
     file_name = ""
-    first_line = 0
-    last_line = 0
+    numbers = []
+    new_lines = []
+    inside_code = False
+
     for line in ai_answer.splitlines():
-        small_line = line.lower().replace("*", "").strip()
-        if small_line.startswith("file:"):
-            written_name = line.split(":", 1)[1].replace("*", "").strip(" `")
-            for app_file in app_files:
-                if os.path.basename(app_file) == os.path.basename(written_name):
-                    file_name = app_file
-        if small_line.startswith("lines:"):
+        if line.strip().startswith("```"):
+            if inside_code:
+                if file_name == "":
+                    return [], "You did not name a file of this app."
+                if len(numbers) == 0 or numbers[-1] < numbers[0]:
+                    return [], "You did not say which lines to replace, for example: Lines: 12-14"
+                changes.append({
+                    "file": file_name, "first_line": numbers[0], "last_line": numbers[-1],
+                    "new_lines": remove_numbers(new_lines),
+                })
+                # file can stay same, but each place needs own line numbers
+                numbers = []
+            new_lines = []
+            inside_code = not inside_code
+            continue
+
+        if inside_code:
+            new_lines.append(line)
+            continue
+
+        clean_line = line.replace("*", "").strip()
+        if clean_line.lower().startswith("file:"):
+            file_name = find_file(clean_line[5:], app_files)
+        if clean_line.lower().startswith("lines:"):
+            if "," in clean_line or "and" in clean_line:
+                return [], "Each place needs its own Lines and its own code block."
             numbers = []
-            for word in small_line.replace("lines:", "").replace("-", " ").replace("to", " ").split():
-                if word.isdigit():
+            for word in clean_line[6:].replace("-", " ").split():
+                if word.isdigit() and int(word) > 0:
                     numbers.append(int(word))
-            if len(numbers) > 0:
-                first_line = numbers[0]
-                last_line = numbers[-1]
 
-    if file_name == "":
-        return None, "You did not name a file of this app."
-    if first_line == 0 or last_line < first_line:
-        return None, "You did not say which lines to replace, for example: Lines: 12-14"
+    if len(changes) == 0:
+        if file_name == "":
+            return [], "You did not name a file of this app."
+        return [], "Your new code must be between ``` and ```."
 
-    code_parts = ai_answer.split("```")
-    if len(code_parts) < 3:
-        return None, "Your new code must be between ``` and ```."
-    # last code block counts, because ai can correct itself
-    new_lines = code_parts[-2].splitlines()[1:]
-    return {"file": file_name, "first_line": first_line, "last_line": last_line, "new_lines": remove_numbers(new_lines)}, ""
+    for number in range(len(changes) - 1):
+        for other_change in changes[number + 1:]:
+            same_file = changes[number]["file"] == other_change["file"]
+            if same_file and changes[number]["first_line"] <= other_change["last_line"] and other_change["first_line"] <= changes[number]["last_line"]:
+                return [], "You changed the same line two times."
+    return changes, ""
 
 
 # ai sees code with line numbers and sometimes writes them back
@@ -83,18 +112,26 @@ def add_missing_spaces(new_lines, spaces):
     return [all_moved, first_moved, new_lines]
 
 
-# gives new code of file, or says why change is not possible
-def put_change(code_lines, change):
-    if change["last_line"] > len(code_lines):
-        return None, "The file has only " + str(len(code_lines)) + " lines."
+# gives new code of one file, or says why changes are not possible
+def put_changes(code_lines, changes):
+    # last place goes first, so line numbers of other places stay same
+    changes = sorted(changes, key=lambda change: change["first_line"], reverse=True)
+    all_versions = []
+    for change in changes:
+        if change["last_line"] > len(code_lines):
+            return None, "The file has only " + str(len(code_lines)) + " lines."
+        spaces = count_spaces(code_lines[change["first_line"] - 1])
+        all_versions.append(add_missing_spaces(change["new_lines"], spaces))
 
-    spaces = count_spaces(code_lines[change["first_line"] - 1])
     problem = ""
-    for new_lines in add_missing_spaces(change["new_lines"], spaces):
-        changed_lines = code_lines[:change["first_line"] - 1] + new_lines + code_lines[change["last_line"]:]
+    # product gives each combination of versions
+    for chosen_versions in itertools.product(*all_versions):
+        changed_lines = list(code_lines)
+        for number in range(len(changes)):
+            changed_lines[changes[number]["first_line"] - 1:changes[number]["last_line"]] = chosen_versions[number]
         changed_code = "\n".join(changed_lines) + "\n"
         try:
-            compile(changed_code, change["file"], "exec")
+            compile(changed_code, changes[0]["file"], "exec")
             return changed_code, ""
         except SyntaxError as error:
             # first version is most likely one, so ai reads about that one
@@ -104,16 +141,16 @@ def put_change(code_lines, change):
 
 
 # real app is never changed, only copy
-def make_copy(app_files, changed_file="", changed_code=""):
+def make_copy(app_files, changed_files={}):
     if os.path.exists(copy_folder):
         shutil.rmtree(copy_folder)
     for app_file in app_files:
         new_place = os.path.join(copy_folder, app_file)
         os.makedirs(os.path.dirname(new_place), exist_ok=True)
         shutil.copy(os.path.join(project_folder, app_file), new_place)
-    if changed_file != "":
+    for changed_file in changed_files:
         with open(os.path.join(copy_folder, changed_file), "w", encoding="utf-8") as code_file:
-            code_file.write(changed_code)
+            code_file.write(changed_files[changed_file])
     with open(os.path.join(copy_folder, "recorder.py"), "w") as recorder_file:
         recorder_file.write(empty_recorder)
 
@@ -173,17 +210,26 @@ def compare_answers(broken_visit, healthy_before, healthy_after):
     return ""
 
 
-# puts change in copy and opens pages. gives text for ai and code of changed file
-def try_change(app, change, broken_visit, healthy_visits, healthy_before):
-    with open(os.path.join(project_folder, change["file"]), encoding="utf-8") as code_file:
-        code_lines = code_file.read().splitlines()
-    changed_code, problem = put_change(code_lines, change)
-    if problem != "":
-        return problem, ""
+# puts changes in copy and opens pages. gives text for ai and new code of changed files
+def try_changes(app, changes, broken_visit, healthy_visits, healthy_before):
+    changed_files = {}
+    for app_file in app["files"]:
+        changes_in_file = []
+        for change in changes:
+            if change["file"] == app_file:
+                changes_in_file.append(change)
+        if len(changes_in_file) == 0:
+            continue
+        with open(os.path.join(project_folder, app_file), encoding="utf-8") as code_file:
+            code_lines = code_file.read().splitlines()
+        changed_code, problem = put_changes(code_lines, changes_in_file)
+        if problem != "":
+            return problem, {}
+        changed_files[app_file] = changed_code
 
-    make_copy(app["files"], change["file"], changed_code)
+    make_copy(app["files"], changed_files)
     answers = run_in_box(app, [broken_visit] + healthy_visits)
-    return compare_answers(answers[0], healthy_before, answers[1:]), changed_code
+    return compare_answers(answers[0], healthy_before, answers[1:]), changed_files
 
 
 def prepare_app(app_file, app_name):

@@ -5,7 +5,7 @@ import time
 
 from openai import APIConnectionError
 
-from fix_tester import BoxProblem, make_copy, prepare_app, read_change, run_in_box, try_change
+from fix_tester import BoxProblem, make_copy, prepare_app, read_changes, run_in_box, try_changes
 from investigator import fill_question, find_incident, local_ai, long_model_name, read_incident, thinking_level
 
 fix_question = "13_fix_and_test"
@@ -42,18 +42,18 @@ def repair(app, clues, broken_visit, healthy_visits):
         ai_answer = ask_with_history(messages)
         seconds = round(time.time() - start_time, 1)
 
-        changed_code = ""
-        change, problem = read_change(ai_answer, app["files"])
+        changed_files = {}
+        changes, problem = read_changes(ai_answer, app["files"])
         if problem == "":
             for old_try in tries:
-                if old_try["change"] == change:
-                    problem = "You already tried exactly this change. " + old_try["problem"]
+                if old_try["changes"] == changes:
+                    problem = "You already tried exactly this. " + old_try["problem"]
         if problem == "":
-            problem, changed_code = try_change(app, change, broken_visit, healthy_visits, healthy_before)
+            problem, changed_files = try_changes(app, changes, broken_visit, healthy_visits, healthy_before)
 
         tries.append({
-            "ai_answer": ai_answer, "change": change, "problem": problem,
-            "changed_code": changed_code, "seconds": seconds,
+            "ai_answer": ai_answer, "changes": changes, "problem": problem,
+            "changed_files": changed_files, "seconds": seconds,
         })
         if problem == "":
             break
@@ -66,7 +66,7 @@ def repair(app, clues, broken_visit, healthy_visits):
 def is_really_right(app, last_try, case):
     if last_try["problem"] != "":
         return False
-    make_copy(app["files"], last_try["change"]["file"], last_try["changed_code"])
+    make_copy(app["files"], last_try["changed_files"])
     answer = run_in_box(app, [case["open_first"] + [case["address"]]])[0][-1]
     for words in case.get("must_have", []):
         if words not in answer["text"]:

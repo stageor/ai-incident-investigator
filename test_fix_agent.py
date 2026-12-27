@@ -4,7 +4,7 @@ import pytest
 
 import fix_agent
 import fix_tester
-from fix_tester import box_name, compare_answers, prepare_app, put_change, read_change, run_in_box
+from fix_tester import box_name, compare_answers, prepare_app, put_changes, read_changes, run_in_box
 
 good_answer = """Reason: shop never checks product
 File: shop.py
@@ -16,23 +16,39 @@ Lines: 2-3
 
 
 def test_change_is_read_without_line_numbers():
-    change, problem = read_change(good_answer, ["shop.py"])
+    changes, problem = read_changes(good_answer, ["shop.py"])
     assert problem == ""
-    assert change == {
+    assert changes == [{
         "file": "shop.py", "first_line": 2, "last_line": 3,
         "new_lines": ["    price = prices.get(name)", "    return price"],
-    }
+    }]
+
+
+def test_two_places_can_be_changed():
+    two_places = "File: shop.py\nLines: 1\n```python\nlimit = 3\n```\nLines: 4\n```python\nif limit > 2:\n```"
+    changes, problem = read_changes(two_places, ["shop.py"])
+    assert problem == ""
+    code_lines = ["max = 3", "", "def show():", "    if max > 2:", "        return 1"]
+    changed_code, problem = put_changes(code_lines, changes)
+    assert problem == ""
+    assert changed_code == "limit = 3\n\ndef show():\n    if limit > 2:\n        return 1\n"
+
+
+def test_one_block_for_two_places_is_explained():
+    changes, problem = read_changes(good_answer.replace("2-3", "2, 9"), ["shop.py"])
+    assert changes == []
+    assert "own code block" in problem
 
 
 def test_other_files_can_not_be_changed():
-    change, problem = read_change(good_answer.replace("shop.py", "/etc/passwd"), ["shop.py"])
-    assert change is None
+    changes, problem = read_changes(good_answer.replace("shop.py", "/etc/passwd"), ["shop.py"])
+    assert changes == []
     assert "did not name a file" in problem
 
 
 def test_answer_without_code_is_explained():
-    change, problem = read_change("File: shop.py\nLines: 2\nprice = 1", ["shop.py"])
-    assert change is None
+    changes, problem = read_changes("File: shop.py\nLines: 2\nprice = 1", ["shop.py"])
+    assert changes == []
     assert "```" in problem
 
 
@@ -40,16 +56,16 @@ def test_missing_spaces_are_added():
     code_lines = ["def show():", "    price = prices[name]", "    return price"]
     # no line has its spaces
     change = {"file": "shop.py", "first_line": 2, "last_line": 2, "new_lines": ["if name == 1:", "    return 0", "price = 5"]}
-    changed_code, problem = put_change(code_lines, change)
+    changed_code, problem = put_changes(code_lines, [change])
     assert problem == ""
     assert "    if name == 1:\n        return 0\n    price = 5\n    return price" in changed_code
     # only first line lost its spaces
     change["new_lines"] = ["if name == 1:", "        return 0", "    price = 5"]
-    assert put_change(code_lines, change) == (changed_code, "")
+    assert put_changes(code_lines, [change]) == (changed_code, "")
 
 
 def test_code_that_python_can_not_read_is_explained():
-    changed_code, problem = put_change(["price = 1"], {"file": "shop.py", "first_line": 1, "last_line": 1, "new_lines": ["price = = 1"]})
+    changed_code, problem = put_changes(["price = 1"], [{"file": "shop.py", "first_line": 1, "last_line": 1, "new_lines": ["price = = 1"]}])
     assert changed_code is None
     assert "can not read" in problem
 
@@ -76,13 +92,13 @@ def test_agent_reads_problem_and_tries_again(monkeypatch):
         questions.append(messages[-1]["content"])
         return ready_answers[len(questions) - 1]
 
-    def test_change(app, change, broken_visit, healthy_visits, healthy_before):
-        if "0" in change["new_lines"][0]:
-            return "", "new code"
-        return "The page /cake still breaks: TypeError", "old code"
+    def test_change(app, changes, broken_visit, healthy_visits, healthy_before):
+        if "0" in changes[0]["new_lines"][0]:
+            return "", {}
+        return "The page /cake still breaks: TypeError", {}
 
     monkeypatch.setattr(fix_agent, "ask_with_history", give_ready_answer)
-    monkeypatch.setattr(fix_agent, "try_change", test_change)
+    monkeypatch.setattr(fix_agent, "try_changes", test_change)
     monkeypatch.setattr(fix_agent, "fill_question", lambda clues, question_name: "repair it")
     monkeypatch.setattr(fix_agent, "make_copy", lambda files: None)
     monkeypatch.setattr(fix_agent, "run_in_box", lambda app, visits: [])
