@@ -103,6 +103,19 @@ from recorder import watch_app
 watch_app(my_app)
 ```
 
+### Why it is built this way
+
+| Choice | Reason | What I left out |
+|---|---|---|
+| The recorder saves the break at the moment it happens | The values are gone a second later, and without them the model guesses | Reading only the log |
+| The model runs on the laptop | The code and the values of the app never leave the computer | A bigger model online |
+| New code runs only in a closed box | Nobody has read this code yet. The box has no internet, no rights to change files and 256 MB of memory | Running it directly on the computer |
+| The program tests the repair, not the model | A model can say that its own repair is fine when it is not | Asking the model "are you sure?" |
+| Four tries, then it stops | In the exam, more tries helped only a little | Trying until it works |
+| A person reads every repair | 4 of 60 repairs passed the test and were still wrong | Putting repairs into the app by itself |
+
+**What a big company would need:** a list of breaks that wait, so that a hundred breaks in one minute do not start a hundred repairs. The same break should be repaired once, not each time it happens. And only the files that matter should go to the model, because a big app does not fit into one question.
+
 ## Run it
 
 1. Install [Ollama](https://ollama.com/download) and open it.
