@@ -67,14 +67,24 @@ def is_really_right(app, last_try, case):
     if last_try["problem"] != "":
         return False
     make_copy(app["files"], last_try["changed_files"])
-    answer = run_in_box(app, [case["open_first"] + [case["address"]]])[0][-1]
-    for words in case.get("must_have", []):
-        if words not in answer["text"]:
+    # more checks open page with other values, so repair for only one value is noticed
+    checks = [{"visit": case["open_first"] + [case["address"]], **case}] + case.get("more_checks", [])
+    visits = []
+    for check in checks:
+        visits.append(check["visit"])
+    all_answers = run_in_box(app, visits)
+
+    for number in range(len(checks)):
+        answer = all_answers[number][-1]
+        if answer["status"] >= 500:
             return False
-    for words in case.get("must_not_have", []):
-        if words in answer["text"]:
-            return False
-    return answer["status"] < 500
+        for words in checks[number].get("must_have", []):
+            if words not in answer["text"]:
+                return False
+        for words in checks[number].get("must_not_have", []):
+            if words in answer["text"]:
+                return False
+    return True
 
 
 # this part runs only when this file is started directly

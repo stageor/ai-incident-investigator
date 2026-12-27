@@ -42,10 +42,13 @@ def read_changes(ai_answer, app_files):
                     return [], "You did not name a file of this app."
                 if len(numbers) == 0 or numbers[-1] < numbers[0]:
                     return [], "You did not say which lines to replace, for example: Lines: 12-14"
-                changes.append({
+                change = {
                     "file": file_name, "first_line": numbers[0], "last_line": numbers[-1],
                     "new_lines": remove_numbers(new_lines),
-                })
+                }
+                # ai sometimes writes same change again after some thinking
+                if change not in changes:
+                    changes.append(change)
                 # file can stay same, but each place needs own line numbers
                 numbers = []
             new_lines = []
@@ -100,9 +103,19 @@ def count_spaces(line):
     return len(line) - len(line.lstrip())
 
 
-# ai often forgets spaces at start, in all lines or only in first one. this gives all possible versions
-def add_missing_spaces(new_lines, spaces):
-    if len(new_lines) == 0 or count_spaces(new_lines[0]) > 0 or spaces == 0:
+# ai often writes wrong number of spaces at start, in all lines or only in first one. this gives all possible versions
+def repair_spaces(new_lines, spaces):
+    if len(new_lines) == 0 or count_spaces(new_lines[0]) == spaces:
+        return [new_lines]
+
+    # all lines have some spaces too many
+    extra_spaces = count_spaces(new_lines[0]) - spaces
+    if extra_spaces > 0:
+        moved_back = []
+        for line in new_lines:
+            moved_back.append(line[min(extra_spaces, count_spaces(line)):])
+        return [new_lines, moved_back]
+    if count_spaces(new_lines[0]) > 0:
         return [new_lines]
 
     all_moved = []
@@ -121,7 +134,7 @@ def put_changes(code_lines, changes):
         if change["last_line"] > len(code_lines):
             return None, "The file has only " + str(len(code_lines)) + " lines."
         spaces = count_spaces(code_lines[change["first_line"] - 1])
-        all_versions.append(add_missing_spaces(change["new_lines"], spaces))
+        all_versions.append(repair_spaces(change["new_lines"], spaces))
 
     problem = ""
     # product gives each combination of versions

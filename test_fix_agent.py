@@ -64,6 +64,20 @@ def test_missing_spaces_are_added():
     assert put_changes(code_lines, [change]) == (changed_code, "")
 
 
+def test_one_space_too_many_is_removed():
+    code_lines = ["def show():", "    for week in weeks:", "        print(week)", "    return 1"]
+    change = {"file": "shop.py", "first_line": 2, "last_line": 3, "new_lines": ["     for week in days:", "         print(week)"]}
+    changed_code, problem = put_changes(code_lines, [change])
+    assert problem == ""
+    assert changed_code == "def show():\n    for week in days:\n        print(week)\n    return 1\n"
+
+
+def test_same_change_written_again_counts_once():
+    changes, problem = read_changes(good_answer + "\nLet me check that again.\n" + good_answer, ["shop.py"])
+    assert problem == ""
+    assert len(changes) == 1
+
+
 def test_code_that_python_can_not_read_is_explained():
     changed_code, problem = put_changes(["price = 1"], [{"file": "shop.py", "first_line": 1, "last_line": 1, "new_lines": ["price = = 1"]}])
     assert changed_code is None
