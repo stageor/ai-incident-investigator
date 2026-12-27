@@ -1,6 +1,6 @@
 # AI Incident Investigator
 
-When an app breaks, the error message shows the line where it broke. Often the real mistake is on a different line. This project finds the guilty line, explains the reason in simple words and suggests a fix.
+When an app breaks, the error message shows the line where it broke. Often the real mistake is on a different line. This project finds the guilty line and explains the reason in simple words. Then an agent writes a repair, tests it in a closed box and tries again if it does not work.
 
 **[Try the live page](https://stageor.github.io/ai-incident-investigator/)**: pick a break, guess the guilty line, then see what the Investigator found.
 
@@ -62,6 +62,25 @@ A small gym app, split into 6 files, was used to teach the Investigator to work 
 
 The model does not always give the same answer to the same question, so a difference of one break can be luck. The gain over the first question is small and not proven yet. In this app it always misses a function that forgets to return its result, but it found the same kind of mistake in the real app. One answer takes about 25 seconds.
 
+### Repairing the app
+
+An agent repairs the app by itself. It writes new code, puts it in a copy of the app and opens the pages. If something is wrong, it reads the problem and tries again, up to four times.
+
+The exam is a cinema app with 6 files and 20 breaks that the agent had never seen. It was committed before the test ran, in the commit "write repair exam before running it".
+
+| Repair exam, 20 breaks, three runs | Easy | Hard | Total |
+|---|---|---|---|
+| After the first try | 8, 8 and 9 of 10 | 9, 9 and 9 of 10 | 17, 17 and 18 of 20 |
+| **After trying again** | **8, 8 and 9 of 10** | **10, 10 and 10 of 10** | **18, 18 and 19 of 20** |
+
+Together, 55 of 60 repairs were right. The agent gave up one time. The other 4 are the dangerous ones: the page stopped breaking, but its answer was wrong. Example: a garden has 30 seats and no rows, and the agent invented one row so that the page works again.
+
+The agent can not see these 4 mistakes. Hidden checks in the exam found them. So a person must read each repair before it is used.
+
+Trying again repaired only one break more in each run. One answer takes about 17 seconds.
+
+The code from the model runs in a Docker container with no internet, no rights to change files, and limits on time and memory.
+
 ## How it works
 
 ```mermaid
@@ -70,6 +89,10 @@ flowchart TD
     B --> C[app_files.py finds the files of the app]
     C --> D[investigator.py asks the local model]
     D --> E[Guilty line, reason and fix]
+    C --> F[fix_agent.py asks for a repair]
+    F --> G[fix_tester.py tests it in a closed box]
+    G -->|does not work| F
+    G -->|works| H[Repair for a person to read]
 ```
 
 Any FastAPI app can be connected with one line:
@@ -136,7 +159,15 @@ python3 -m venv .venv
 .venv/bin/python check_fixes.py
 ```
 
-9. Run the tests:
+9. Repair the cinema app. This needs [Docker](https://www.docker.com/products/docker-desktop/):
+
+```
+docker build -t incident-box box
+.venv/bin/python make_breaks.py repair_exam.json
+.venv/bin/python fix_agent.py repair_exam.json my_run
+```
+
+10. Run the tests:
 
 ```
 .venv/bin/python -m pytest
@@ -151,15 +182,18 @@ python3 -m venv .venv
 - **Think first, answer second:** on the gym app, five new questions did not beat the first one. The best scores came from two things together: the model writes four short steps before its answer, and it sees the shared data as it was when the app broke.
 - **Run it more than once:** the same test gave 7, 7 and 6 of 8, so one run is not enough to trust a small difference.
 - **Real code shows real problems:** the first try on an app I did not write found three problems in my own tool before the model answered anything. One was that a database error has many lines, and the tool sent only the last one.
+- **A page that works can still be wrong:** in the repair exam, 4 of 60 repairs passed the test of the agent and gave a false answer. Three times it was the same one, an invented row of seats.
 - **Privacy:** hiding a value by its name was not enough. The same password was also in the page address and in the error message. The old recorder failed 5 of the 6 privacy tests, and the new one passes all 6.
 
 The full story, with the failures, is in [notes.md](notes.md).
 
 ## Limits
 
-- It is tested on four small apps. The biggest one has 233 lines. Bigger apps will be harder.
+- It is tested on five small apps. The biggest one has 233 lines. Bigger apps will be harder.
 - In the real app exam, a program made the mistakes, one at a time. Mistakes made by people can be harder to find.
-- The score checks the guilty line, not the fix. In the library app, 3 of the 12 fixes did not work.
+- The first exams check the guilty line, not the fix. In the library app, 3 of the 12 fixes did not work.
+- I wrote the cinema app and its 20 mistakes myself, and some are the same kind as in the practice.
+- The agent only knows that pages which worked before must answer the same. It does not know if a new answer is true.
 - The live page replays saved answers from a real run, because the model runs on a laptop.
 - Only about 9,000 letters of code are sent for an app with many files. Files that do not fit are left out, and their names are printed.
 - The recorder hides passwords, emails, phone numbers and card numbers, but not people's names. It can miss private data that has an unusual name and an unusual shape.
@@ -176,11 +210,17 @@ The full story, with the failures, is in [notes.md](notes.md).
 | `score.py` | Marks the answers against the answer sheet |
 | `make_breaks.py` | Breaks the apps on purpose |
 | `check_fixes.py` | Puts each suggested fix into the app and tests it |
-| `make_demo.py` and `docs/` | Build and hold the live page |
+| `fix_agent.py` | Asks for a repair, reads what went wrong and tries again |
+| `fix_tester.py` and `box/` | Put the repair in a copy of the app and test it in a closed box |
+| `test_fix_agent.py` | Checks the agent, and that the box has no internet and can not change files |
+| `make_demo.py`, `make_repair_demo.py` and `docs/` | Build and hold the live page |
 | `practice_shop.py` and `answer_sheet.json` | Practice app and its right answers |
 | `library.py` and `final_exam.json` | Final exam app and its right answers |
 | `gym/` and `many_files.json` | Practice app with many files and its right answers |
 | `shortener_app/` and `real_app_exam.json` | App by Real Python and its right answers |
+| `cinema/` and `repair_exam.json` | Exam app for repairs, with its hidden checks |
+| `fix_practice.json` | 24 breaks used for practice while building the agent |
+| `fix_runs/` | Every repair that the agent wrote |
 | `make_mistakes.py` | Puts small mistakes into the real app and picks 11 by chance |
 | `real_app.py` and `use_shortener.py` | Copy the real app and use it like a normal user |
 | `check_real_fixes.py` | Tests each suggested fix in the real app |

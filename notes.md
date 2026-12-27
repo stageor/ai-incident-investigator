@@ -176,9 +176,21 @@
 - rule: after this i do not change question or program while looking at these 20
 - be careful: i wrote this app and its mistakes myself, and some mistakes are same kind as in practice
 
+## 21. result of repair exam
+
+- result: three runs, 18, 18 and 19 out of 20. after first try it was 17, 17 and 18
+- good: all 10 hard breaks were repaired in each run
+- wrong three times: garden has 30 seats and 0 rows. ai changed 0 to 1, so page works, but row is invented. question says never invent data, and ai did it anyway
+- wrong one time: ai cut pm from 8pm and used 8. film ended at 9:56, right is 21:56
+- gave up one time: ai wrote right code for wrong line numbers, 23 to 25, but right ones are 24 to 26. then it sent same change again two times
+- surprise: trying again helped only for one break in each run. hidden checks were more useful than more tries
+- surprise: same score in run 1 and run 2, but not same mistakes. one run would hide this
+- also: i tested all 60 saved repairs again on other computer, and each one got same result
+- next time: show ai the lines around its change after mistake, so it sees that line numbers are wrong. this needs new exam
+
 ## project is finished
 
 - live link: yes
 - test number: yes
-- written note of what broke and how i fixed it: yes, 18 stories
+- written note of what broke and how i fixed it: yes, 21 stories
 - maybe later: connect apps of my classmates, bigger apps, more mistakes at same time

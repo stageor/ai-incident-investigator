@@ -1,0 +1,712 @@
+{
+  "exam": "repair_exam.json",
+  "model": "gemma4-long",
+  "runs": [
+    {
+      "break_name": "film is not in cinema",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The app crashes because it tries to access a film that doesn't exist in the database.\nFile: cinema/films.py\nLines: 9-11\n```python\n@film_pages.get(\"/film/{film_name}\")\ndef show_film(film_name):\n    if film_name not in films:\n        return {\"error\": \"Film not found\"}\n    film = films[film_name]\n    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}\n```",
+          "changes": [
+            {
+              "file": "cinema/films.py",
+              "first_line": 9,
+              "last_line": 11,
+              "new_lines": [
+                "@film_pages.get(\"/film/{film_name}\")",
+                "def show_film(film_name):",
+                "    if film_name not in films:",
+                "        return {\"error\": \"Film not found\"}",
+                "    film = films[film_name]",
+                "    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/films.py": "from fastapi import APIRouter\n\nfrom cinema.store import films, rooms, show_hours, stars, trailers\n\nfilm_pages = APIRouter()\n\n\n@film_pages.get(\"/film/{film_name}\")\n@film_pages.get(\"/film/{film_name}\")\ndef show_film(film_name):\n    if film_name not in films:\n        return {\"error\": \"Film not found\"}\n    film = films[film_name]\n    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}\n\n\n@film_pages.get(\"/stars/{film_name}\")\ndef show_stars(film_name):\n    film_stars = stars[film_name]\n    average = sum(film_stars) / len(film_stars)\n    return {\"film\": film_name, \"average\": average}\n\n\n@film_pages.get(\"/trailer/{film_name}\")\ndef show_trailer(film_name):\n    trailer = trailers[film_name]\n    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}\n\n\n@film_pages.get(\"/summary/{film_name}\")\ndef show_summary(film_name):\n    with open(\"summaries/\" + film_name + \".txt\") as summary_file:\n        summary = summary_file.read()\n    return {\"film\": film_name, \"summary\": summary}\n\n\n@film_pages.get(\"/end-time/{film_name}/{start_hour}\")\ndef show_end_time(film_name, start_hour):\n    all_minutes = int(start_hour) * 60 + films[film_name][\"minutes\"]\n    end_time = str(all_minutes // 60 % 24) + \":\" + str(all_minutes % 60).zfill(2)\n    return {\"film\": film_name, \"ends_at\": end_time}\n\n\n@film_pages.get(\"/next-show/{hour}\")\ndef show_next_show(hour):\n    later_hours = []\n    for show_hour in show_hours:\n        if show_hour > int(hour):\n            later_hours.append(show_hour)\n    return {\"next_show\": later_hours[0]}\n\n\n@film_pages.get(\"/seats/{film_name}\")\ndef show_seats(film_name):\n    room_name = films[film_name][\"room\"]\n    seats = rooms[room_name][\"seats\"]\n    return {\"film\": film_name, \"seats\": seats}\n\n\n@film_pages.get(\"/seats-in-row/{room_name}\")\ndef show_seats_in_row(room_name):\n    room = rooms[room_name]\n    return {\"room\": room_name, \"seats_in_row\": room[\"seats\"] // room[\"rows\"]}\n"
+          },
+          "seconds": 27.9
+        }
+      ]
+    },
+    {
+      "break_name": "film has no stars yet",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The average calculation fails when a film has no star ratings because the list is empty.\nFile: cinema/films.py\nLines: 15-18\n```python\n@film_pages.get(\"/stars/{film_name}\")\ndef show_stars(film_name):\n    film_stars = stars[film_name]\n    if not film_stars:\n        return {\"film\": film_name, \"average\": \"No ratings yet\"}\n    average = sum(film_stars) / len(film_stars)\n    return {\"film\": film_name, \"average\": average}\n```",
+          "changes": [
+            {
+              "file": "cinema/films.py",
+              "first_line": 15,
+              "last_line": 18,
+              "new_lines": [
+                "@film_pages.get(\"/stars/{film_name}\")",
+                "def show_stars(film_name):",
+                "    film_stars = stars[film_name]",
+                "    if not film_stars:",
+                "        return {\"film\": film_name, \"average\": \"No ratings yet\"}",
+                "    average = sum(film_stars) / len(film_stars)",
+                "    return {\"film\": film_name, \"average\": average}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/films.py": "from fastapi import APIRouter\n\nfrom cinema.store import films, rooms, show_hours, stars, trailers\n\nfilm_pages = APIRouter()\n\n\n@film_pages.get(\"/film/{film_name}\")\ndef show_film(film_name):\n    film = films[film_name]\n    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}\n\n\n@film_pages.get(\"/stars/{film_name}\")\n@film_pages.get(\"/stars/{film_name}\")\ndef show_stars(film_name):\n    film_stars = stars[film_name]\n    if not film_stars:\n        return {\"film\": film_name, \"average\": \"No ratings yet\"}\n    average = sum(film_stars) / len(film_stars)\n    return {\"film\": film_name, \"average\": average}\n\n\n@film_pages.get(\"/trailer/{film_name}\")\ndef show_trailer(film_name):\n    trailer = trailers[film_name]\n    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}\n\n\n@film_pages.get(\"/summary/{film_name}\")\ndef show_summary(film_name):\n    with open(\"summaries/\" + film_name + \".txt\") as summary_file:\n        summary = summary_file.read()\n    return {\"film\": film_name, \"summary\": summary}\n\n\n@film_pages.get(\"/end-time/{film_name}/{start_hour}\")\ndef show_end_time(film_name, start_hour):\n    all_minutes = int(start_hour) * 60 + films[film_name][\"minutes\"]\n    end_time = str(all_minutes // 60 % 24) + \":\" + str(all_minutes % 60).zfill(2)\n    return {\"film\": film_name, \"ends_at\": end_time}\n\n\n@film_pages.get(\"/next-show/{hour}\")\ndef show_next_show(hour):\n    later_hours = []\n    for show_hour in show_hours:\n        if show_hour > int(hour):\n            later_hours.append(show_hour)\n    return {\"next_show\": later_hours[0]}\n\n\n@film_pages.get(\"/seats/{film_name}\")\ndef show_seats(film_name):\n    room_name = films[film_name][\"room\"]\n    seats = rooms[room_name][\"seats\"]\n    return {\"film\": film_name, \"seats\": seats}\n\n\n@film_pages.get(\"/seats-in-row/{room_name}\")\ndef show_seats_in_row(room_name):\n    room = rooms[room_name]\n    return {\"room\": room_name, \"seats_in_row\": room[\"seats\"] // room[\"rows\"]}\n"
+          },
+          "seconds": 30.8
+        }
+      ]
+    },
+    {
+      "break_name": "film has no trailer",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The 'heat' film has no trailer, so the code fails when trying to access a key on a None object.\nFile: cinema/films.py\nLines: 22-24\n```python\n@film_pages.get(\"/trailer/{film_name}\")\ndef show_trailer(film_name):\n    trailer = trailers.get(film_name)\n    if trailer is None:\n        return {\"film\": film_name, \"message\": \"No trailer available\"}\n    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}\n```",
+          "changes": [
+            {
+              "file": "cinema/films.py",
+              "first_line": 22,
+              "last_line": 24,
+              "new_lines": [
+                "@film_pages.get(\"/trailer/{film_name}\")",
+                "def show_trailer(film_name):",
+                "    trailer = trailers.get(film_name)",
+                "    if trailer is None:",
+                "        return {\"film\": film_name, \"message\": \"No trailer available\"}",
+                "    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/films.py": "from fastapi import APIRouter\n\nfrom cinema.store import films, rooms, show_hours, stars, trailers\n\nfilm_pages = APIRouter()\n\n\n@film_pages.get(\"/film/{film_name}\")\ndef show_film(film_name):\n    film = films[film_name]\n    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}\n\n\n@film_pages.get(\"/stars/{film_name}\")\ndef show_stars(film_name):\n    film_stars = stars[film_name]\n    average = sum(film_stars) / len(film_stars)\n    return {\"film\": film_name, \"average\": average}\n\n\n@film_pages.get(\"/trailer/{film_name}\")\n@film_pages.get(\"/trailer/{film_name}\")\ndef show_trailer(film_name):\n    trailer = trailers.get(film_name)\n    if trailer is None:\n        return {\"film\": film_name, \"message\": \"No trailer available\"}\n    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}\n\n\n@film_pages.get(\"/summary/{film_name}\")\ndef show_summary(film_name):\n    with open(\"summaries/\" + film_name + \".txt\") as summary_file:\n        summary = summary_file.read()\n    return {\"film\": film_name, \"summary\": summary}\n\n\n@film_pages.get(\"/end-time/{film_name}/{start_hour}\")\ndef show_end_time(film_name, start_hour):\n    all_minutes = int(start_hour) * 60 + films[film_name][\"minutes\"]\n    end_time = str(all_minutes // 60 % 24) + \":\" + str(all_minutes % 60).zfill(2)\n    return {\"film\": film_name, \"ends_at\": end_time}\n\n\n@film_pages.get(\"/next-show/{hour}\")\ndef show_next_show(hour):\n    later_hours = []\n    for show_hour in show_hours:\n        if show_hour > int(hour):\n            later_hours.append(show_hour)\n    return {\"next_show\": later_hours[0]}\n\n\n@film_pages.get(\"/seats/{film_name}\")\ndef show_seats(film_name):\n    room_name = films[film_name][\"room\"]\n    seats = rooms[room_name][\"seats\"]\n    return {\"film\": film_name, \"seats\": seats}\n\n\n@film_pages.get(\"/seats-in-row/{room_name}\")\ndef show_seats_in_row(room_name):\n    room = rooms[room_name]\n    return {\"room\": room_name, \"seats_in_row\": room[\"seats\"] // room[\"rows\"]}\n"
+          },
+          "seconds": 12.0
+        }
+      ]
+    },
+    {
+      "break_name": "summary file is missing",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The file 'summaries/coco.txt' does not exist on the filesystem.\nFile: cinema/films.py\nLines: 29-31\n```python\n    try:\n        with open(\"summaries/\" + film_name + \".txt\") as summary_file:\n            summary = summary_file.read()\n    except FileNotFoundError:\n        summary = \"Summary not found\"\n    return {\"film\": film_name, \"summary\": summary}\n```",
+          "changes": [
+            {
+              "file": "cinema/films.py",
+              "first_line": 29,
+              "last_line": 31,
+              "new_lines": [
+                "    try:",
+                "        with open(\"summaries/\" + film_name + \".txt\") as summary_file:",
+                "            summary = summary_file.read()",
+                "    except FileNotFoundError:",
+                "        summary = \"Summary not found\"",
+                "    return {\"film\": film_name, \"summary\": summary}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/films.py": "from fastapi import APIRouter\n\nfrom cinema.store import films, rooms, show_hours, stars, trailers\n\nfilm_pages = APIRouter()\n\n\n@film_pages.get(\"/film/{film_name}\")\ndef show_film(film_name):\n    film = films[film_name]\n    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}\n\n\n@film_pages.get(\"/stars/{film_name}\")\ndef show_stars(film_name):\n    film_stars = stars[film_name]\n    average = sum(film_stars) / len(film_stars)\n    return {\"film\": film_name, \"average\": average}\n\n\n@film_pages.get(\"/trailer/{film_name}\")\ndef show_trailer(film_name):\n    trailer = trailers[film_name]\n    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}\n\n\n@film_pages.get(\"/summary/{film_name}\")\ndef show_summary(film_name):\n    try:\n        with open(\"summaries/\" + film_name + \".txt\") as summary_file:\n            summary = summary_file.read()\n    except FileNotFoundError:\n        summary = \"Summary not found\"\n    return {\"film\": film_name, \"summary\": summary}\n\n\n@film_pages.get(\"/end-time/{film_name}/{start_hour}\")\ndef show_end_time(film_name, start_hour):\n    all_minutes = int(start_hour) * 60 + films[film_name][\"minutes\"]\n    end_time = str(all_minutes // 60 % 24) + \":\" + str(all_minutes % 60).zfill(2)\n    return {\"film\": film_name, \"ends_at\": end_time}\n\n\n@film_pages.get(\"/next-show/{hour}\")\ndef show_next_show(hour):\n    later_hours = []\n    for show_hour in show_hours:\n        if show_hour > int(hour):\n            later_hours.append(show_hour)\n    return {\"next_show\": later_hours[0]}\n\n\n@film_pages.get(\"/seats/{film_name}\")\ndef show_seats(film_name):\n    room_name = films[film_name][\"room\"]\n    seats = rooms[room_name][\"seats\"]\n    return {\"film\": film_name, \"seats\": seats}\n\n\n@film_pages.get(\"/seats-in-row/{room_name}\")\ndef show_seats_in_row(room_name):\n    room = rooms[room_name]\n    return {\"room\": room_name, \"seats_in_row\": room[\"seats\"] // room[\"rows\"]}\n"
+          },
+          "seconds": 8.0
+        }
+      ]
+    },
+    {
+      "break_name": "start hour typed with letters",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The `start_hour` parameter is being passed as '8pm' instead of an integer, causing `int()` to fail.\nFile: cinema/films.py\nLines: 35-36\n```python\ndef show_end_time(film_name, start_hour):\n    if \"pm\" in start_hour.lower():\n        hour = int(start_hour.replace(\"pm\", \"\").replace(\"am\", \"\"))\n        if hour <= 12:\n            hour += 12 if hour != 12 else 0\n    else:\n        hour = int(start_hour)\n    all_minutes = hour * 60 + films[film_name][\"minutes\"]\n```",
+          "changes": [
+            {
+              "file": "cinema/films.py",
+              "first_line": 35,
+              "last_line": 36,
+              "new_lines": [
+                "def show_end_time(film_name, start_hour):",
+                "    if \"pm\" in start_hour.lower():",
+                "        hour = int(start_hour.replace(\"pm\", \"\").replace(\"am\", \"\"))",
+                "        if hour <= 12:",
+                "            hour += 12 if hour != 12 else 0",
+                "    else:",
+                "        hour = int(start_hour)",
+                "    all_minutes = hour * 60 + films[film_name][\"minutes\"]"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/films.py": "from fastapi import APIRouter\n\nfrom cinema.store import films, rooms, show_hours, stars, trailers\n\nfilm_pages = APIRouter()\n\n\n@film_pages.get(\"/film/{film_name}\")\ndef show_film(film_name):\n    film = films[film_name]\n    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}\n\n\n@film_pages.get(\"/stars/{film_name}\")\ndef show_stars(film_name):\n    film_stars = stars[film_name]\n    average = sum(film_stars) / len(film_stars)\n    return {\"film\": film_name, \"average\": average}\n\n\n@film_pages.get(\"/trailer/{film_name}\")\ndef show_trailer(film_name):\n    trailer = trailers[film_name]\n    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}\n\n\n@film_pages.get(\"/summary/{film_name}\")\ndef show_summary(film_name):\n    with open(\"summaries/\" + film_name + \".txt\") as summary_file:\n        summary = summary_file.read()\n    return {\"film\": film_name, \"summary\": summary}\n\n\n@film_pages.get(\"/end-time/{film_name}/{start_hour}\")\ndef show_end_time(film_name, start_hour):\n    if \"pm\" in start_hour.lower():\n        hour = int(start_hour.replace(\"pm\", \"\").replace(\"am\", \"\"))\n        if hour <= 12:\n            hour += 12 if hour != 12 else 0\n    else:\n        hour = int(start_hour)\n    all_minutes = hour * 60 + films[film_name][\"minutes\"]\n    end_time = str(all_minutes // 60 % 24) + \":\" + str(all_minutes % 60).zfill(2)\n    return {\"film\": film_name, \"ends_at\": end_time}\n\n\n@film_pages.get(\"/next-show/{hour}\")\ndef show_next_show(hour):\n    later_hours = []\n    for show_hour in show_hours:\n        if show_hour > int(hour):\n            later_hours.append(show_hour)\n    return {\"next_show\": later_hours[0]}\n\n\n@film_pages.get(\"/seats/{film_name}\")\ndef show_seats(film_name):\n    room_name = films[film_name][\"room\"]\n    seats = rooms[room_name][\"seats\"]\n    return {\"film\": film_name, \"seats\": seats}\n\n\n@film_pages.get(\"/seats-in-row/{room_name}\")\ndef show_seats_in_row(room_name):\n    room = rooms[room_name]\n    return {\"room\": room_name, \"seats_in_row\": room[\"seats\"] // room[\"rows\"]}\n"
+          },
+          "seconds": 15.5
+        }
+      ]
+    },
+    {
+      "break_name": "no show after last one",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The list `later_hours` is empty when the input hour is greater than or equal to the last available show hour, causing an index error.\nFile: cinema/films.py\nLines: 41-47\n```python\n@film_pages.get(\"/next-show/{hour}\")\ndef show_next_show(hour):\n    later_hours = []\n    for show_hour in show_hours:\n        if show_hour > int(hour):\n            later_hours.append(show_hour)\n    if not later_hours:\n        return {\"message\": \"No more shows available today\"}\n    return {\"next_show\": later_hours[0]}\n```",
+          "changes": [
+            {
+              "file": "cinema/films.py",
+              "first_line": 41,
+              "last_line": 47,
+              "new_lines": [
+                "@film_pages.get(\"/next-show/{hour}\")",
+                "def show_next_show(hour):",
+                "    later_hours = []",
+                "    for show_hour in show_hours:",
+                "        if show_hour > int(hour):",
+                "            later_hours.append(show_hour)",
+                "    if not later_hours:",
+                "        return {\"message\": \"No more shows available today\"}",
+                "    return {\"next_show\": later_hours[0]}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/films.py": "from fastapi import APIRouter\n\nfrom cinema.store import films, rooms, show_hours, stars, trailers\n\nfilm_pages = APIRouter()\n\n\n@film_pages.get(\"/film/{film_name}\")\ndef show_film(film_name):\n    film = films[film_name]\n    return {\"title\": film[\"title\"], \"room\": film[\"room\"]}\n\n\n@film_pages.get(\"/stars/{film_name}\")\ndef show_stars(film_name):\n    film_stars = stars[film_name]\n    average = sum(film_stars) / len(film_stars)\n    return {\"film\": film_name, \"average\": average}\n\n\n@film_pages.get(\"/trailer/{film_name}\")\ndef show_trailer(film_name):\n    trailer = trailers[film_name]\n    return {\"film\": film_name, \"watch_at\": trailer[\"address\"]}\n\n\n@film_pages.get(\"/summary/{film_name}\")\ndef show_summary(film_name):\n    with open(\"summaries/\" + film_name + \".txt\") as summary_file:\n        summary = summary_file.read()\n    return {\"film\": film_name, \"summary\": summary}\n\n\n@film_pages.get(\"/end-time/{film_name}/{start_hour}\")\ndef show_end_time(film_name, start_hour):\n    all_minutes = int(start_hour) * 60 + films[film_name][\"minutes\"]\n    end_time = str(all_minutes // 60 % 24) + \":\" + str(all_minutes % 60).zfill(2)\n    return {\"film\": film_name, \"ends_at\": end_time}\n\n\n@film_pages.get(\"/next-show/{hour}\")\ndef show_next_show(hour):\n    later_hours = []\n    for show_hour in show_hours:\n        if show_hour > int(hour):\n            later_hours.append(show_hour)\n    if not later_hours:\n        return {\"message\": \"No more shows available today\"}\n    return {\"next_show\": later_hours[0]}\n\n\n@film_pages.get(\"/seats/{film_name}\")\ndef show_seats(film_name):\n    room_name = films[film_name][\"room\"]\n    seats = rooms[room_name][\"seats\"]\n    return {\"film\": film_name, \"seats\": seats}\n\n\n@film_pages.get(\"/seats-in-row/{room_name}\")\ndef show_seats_in_row(room_name):\n    room = rooms[room_name]\n    return {\"room\": room_name, \"seats_in_row\": room[\"seats\"] // room[\"rows\"]}\n"
+          },
+          "seconds": 14.1
+        }
+      ]
+    },
+    {
+      "break_name": "room has no rows",
+      "result": "wrong answer",
+      "first_try_right": false,
+      "tries": [
+        {
+          "ai_answer": "Reason: The 'garden' room has 0 rows, causing a division by zero error.\nFile: cinema/store.py\nLines: 10-10\n```python\n    \"garden\": {\"seats\": 30, \"rows\": 1},\n```",
+          "changes": [
+            {
+              "file": "cinema/store.py",
+              "first_line": 10,
+              "last_line": 10,
+              "new_lines": [
+                "    \"garden\": {\"seats\": 30, \"rows\": 1},"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/store.py": "films = {\n    \"arrival\": {\"title\": \"Arrival\", \"minutes\": 116, \"room\": \"blue\"},\n    \"coco\": {\"title\": \"Coco\", \"minutes\": 105, \"room\": \"red\"},\n    \"heat\": {\"title\": \"Heat\", \"minutes\": 170, \"room\": \"Blue\"},\n    \"paddington\": {\"title\": \"Paddington\", \"minutes\": \"95\", \"room\": \"red\"},\n}\nrooms = {\n    \"blue\": {\"seats\": 40, \"rows\": 5},\n    \"red\": {\"seats\": 24, \"rows\": 4},\n    \"garden\": {\"seats\": 30, \"rows\": 1},\n}\nstars = {\"arrival\": [5, 4, 3], \"coco\": [5, 5], \"heat\": []}\ntrailers = {\n    \"arrival\": {\"address\": \"https://films.example/arrival\"},\n    \"coco\": {\"address\": \"https://films.example/coco\"},\n    \"heat\": None,\n}\nshow_hours = [11, 14, 17, 20]\nticket_prices = {\"adult\": 11, \"child\": 7, \"senior\": 8}\nmembers = {\n    \"ravi\": {\"name\": \"Ravi\", \"points\": 120, \"birthday\": \"1999-05-14\"},\n    \"ella\": {\"name\": \"Ella\", \"points\": 40, \"birthday\": \"14.02.2001\"},\n}\nbookings = {}\n"
+          },
+          "seconds": 8.2
+        }
+      ]
+    },
+    {
+      "break_name": "person has no booking",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The code tries to pop a key from the bookings dictionary that doesn't exist, causing a KeyError.\nFile: cinema/tickets.py\nLines: 48-49\n```python\n    booking = bookings.pop(person, None)\n    if booking:\n        return {\"cancelled\": booking[\"film\"]}\n    return {\"error\": \"Booking not found\"}\n```",
+          "changes": [
+            {
+              "file": "cinema/tickets.py",
+              "first_line": 48,
+              "last_line": 49,
+              "new_lines": [
+                "    booking = bookings.pop(person, None)",
+                "    if booking:",
+                "        return {\"cancelled\": booking[\"film\"]}",
+                "    return {\"error\": \"Booking not found\"}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/tickets.py": "from fastapi import APIRouter\n\nfrom cinema.prices import make_ticket, price_for_age\nfrom cinema.store import bookings, films, ticket_prices\n\nticket_pages = APIRouter()\n\ntickets_sold = 0\n\n\n@ticket_pages.get(\"/ticket-prices\")\ndef show_ticket_prices():\n    return ticket_prices\n\n\n@ticket_pages.get(\"/price/{age}\")\ndef show_price(age):\n    price = price_for_age(int(age))\n    return {\"age\": int(age), \"price_with_glasses\": price + 2}\n\n\n@ticket_pages.get(\"/ticket/{film_name}/{seat}\")\ndef show_ticket(film_name, seat):\n    ticket = make_ticket(int(seat), films[film_name][\"title\"])\n    return {\"ticket\": ticket}\n\n\n@ticket_pages.get(\"/sell-ticket\")\ndef sell_ticket():\n    tickets_sold = tickets_sold + 1\n    return {\"tickets_sold\": tickets_sold}\n\n\n@ticket_pages.get(\"/book/{person}/{film_name}/{seats}\")\ndef book_seats(person, film_name, seats):\n    bookings[person] = {\"film\": film_name, \"seats\": seats}\n    return {\"person\": person, \"booked\": film_name}\n\n\n@ticket_pages.get(\"/pay/{person}\")\ndef show_pay(person):\n    total = ticket_prices[\"adult\"] * bookings[person][\"seats\"] + 1\n    return {\"person\": person, \"total_with_fee\": total}\n\n\n@ticket_pages.get(\"/cancel/{person}\")\ndef cancel_booking(person):\n    booking = bookings.pop(person, None)\n    if booking:\n        return {\"cancelled\": booking[\"film\"]}\n    return {\"error\": \"Booking not found\"}\n\n\n@ticket_pages.get(\"/cancel-film/{film_name}\")\ndef cancel_film(film_name):\n    for person in bookings:\n        if bookings[person][\"film\"] == film_name:\n            del bookings[person]\n    return {\"film\": film_name, \"bookings_left\": len(bookings)}\n"
+          },
+          "seconds": 7.9
+        }
+      ]
+    },
+    {
+      "break_name": "member does not exist",
+      "result": "gave up",
+      "first_try_right": false,
+      "tries": [
+        {
+          "ai_answer": "Reason: The `find_member` function returns `None` when a member is not found, causing a crash when the app tries to access its keys.\nFile: cinema/members.py\nLines: 23-25\n```python\n     member = find_member(member_name)\n     if member is None:\n         return {\"error\": \"Member not found\"}\n     return {\"member\": member[\"name\"], \"points\": member[\"points\"]}\n```",
+          "changes": [
+            {
+              "file": "cinema/members.py",
+              "first_line": 23,
+              "last_line": 25,
+              "new_lines": [
+                "     member = find_member(member_name)",
+                "     if member is None:",
+                "         return {\"error\": \"Member not found\"}",
+                "     return {\"member\": member[\"name\"], \"points\": member[\"points\"]}"
+              ]
+            }
+          ],
+          "problem": "Python can not read the changed file. unexpected indent in line 23: def show_points(member_name):",
+          "changed_files": {},
+          "seconds": 26.1
+        },
+        {
+          "ai_answer": "Reason: The `find_member` function returns `None` when a member is not found, causing a crash when the app tries to access its keys.\nFile: cinema/members.py\nLines: 23-25\n```python\n    member = find_member(member_name)\n    if member is None:\n        return {\"error\": \"Member not found\"}\n    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}\n```",
+          "changes": [
+            {
+              "file": "cinema/members.py",
+              "first_line": 23,
+              "last_line": 25,
+              "new_lines": [
+                "    member = find_member(member_name)",
+                "    if member is None:",
+                "        return {\"error\": \"Member not found\"}",
+                "    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}"
+              ]
+            }
+          ],
+          "problem": "Python can not read the changed file. unexpected indent in line 23: def show_points(member_name):",
+          "changed_files": {},
+          "seconds": 8.5
+        },
+        {
+          "ai_answer": "Reason: The `find_member` function returns `None` when a member is not found, causing a crash when the app tries to access its keys.\nFile: cinema/members.py\nLines: 23-25\n```python\n    member = find_member(member_name)\n    if member is None:\n        return {\"error\": \"Member not found\"}\n    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}\n```",
+          "changes": [
+            {
+              "file": "cinema/members.py",
+              "first_line": 23,
+              "last_line": 25,
+              "new_lines": [
+                "    member = find_member(member_name)",
+                "    if member is None:",
+                "        return {\"error\": \"Member not found\"}",
+                "    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}"
+              ]
+            }
+          ],
+          "problem": "You already tried exactly this. Python can not read the changed file. unexpected indent in line 23: def show_points(member_name):",
+          "changed_files": {},
+          "seconds": 8.1
+        },
+        {
+          "ai_answer": "Reason: The `find_member` function returns `None` when a member is not found, causing a crash when the app tries to access its keys.\nFile: cinema/members.py\nLines: 23-25\n```python\n    member = find_member(member_name)\n    if member is None:\n        return {\"error\": \"Member not found\"}\n    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}\n```",
+          "changes": [
+            {
+              "file": "cinema/members.py",
+              "first_line": 23,
+              "last_line": 25,
+              "new_lines": [
+                "    member = find_member(member_name)",
+                "    if member is None:",
+                "        return {\"error\": \"Member not found\"}",
+                "    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}"
+              ]
+            }
+          ],
+          "problem": "You already tried exactly this. You already tried exactly this. Python can not read the changed file. unexpected indent in line 23: def show_points(member_name):",
+          "changed_files": {},
+          "seconds": 6.0
+        }
+      ]
+    },
+    {
+      "break_name": "points typed as word",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The `points` parameter is being passed as a string ('ten') instead of a numeric string, causing `int()` to fail.\nFile: cinema/members.py\nLines: 35-37\n```python\ndef use_points(member_name, points):\n    if not points.isdigit():\n        return {\"error\": \"Invalid points value\"}\n    points_left = members[member_name][\"points\"] - int(points)\n    return {\"member\": member_name, \"points_left\": points_left}\n```",
+          "changes": [
+            {
+              "file": "cinema/members.py",
+              "first_line": 35,
+              "last_line": 37,
+              "new_lines": [
+                "def use_points(member_name, points):",
+                "    if not points.isdigit():",
+                "        return {\"error\": \"Invalid points value\"}",
+                "    points_left = members[member_name][\"points\"] - int(points)",
+                "    return {\"member\": member_name, \"points_left\": points_left}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/members.py": "from datetime import datetime\n\nfrom fastapi import APIRouter\n\nfrom cinema.store import members\n\nmember_pages = APIRouter()\n\n\ndef find_member(member_name):\n    for name in members:\n        if name == member_name:\n            return members[name]\n\n\n@member_pages.get(\"/join/{member_name}\")\ndef join_club(member_name):\n    members[member_name] = {\"name\": member_name, \"point\": 10}\n    return {\"welcome\": member_name}\n\n\n@member_pages.get(\"/points/{member_name}\")\ndef show_points(member_name):\n    member = find_member(member_name)\n    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}\n\n\n@member_pages.get(\"/birthday/{member_name}\")\ndef show_birthday(member_name):\n    birthday = datetime.strptime(members[member_name][\"birthday\"], \"%Y-%m-%d\")\n    return {\"member\": member_name, \"birthday_month\": birthday.month}\n\n\n@member_pages.get(\"/use-points/{member_name}/{points}\")\ndef use_points(member_name, points):\n    if not points.isdigit():\n        return {\"error\": \"Invalid points value\"}\n    points_left = members[member_name][\"points\"] - int(points)\n    return {\"member\": member_name, \"points_left\": points_left}\n\n\n# pages are found by name, so new page needs only one line here\ndef show_club_days():\n    return {\"club_days\": [\"monday\", \"thursday\"]}\n\n\ndef show_club_gift():\n    return {\"gift\": \"poster\"}\n\n\nclub_pages = {\"days\": show_club_days, \"gift\": show_club_gift()}\n\n\n@member_pages.get(\"/club/{page_name}\")\ndef show_club_page(page_name):\n    show_page = club_pages[page_name]\n    return show_page()\n"
+          },
+          "seconds": 8.9
+        }
+      ]
+    },
+    {
+      "break_name": "room name has big letter",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The room name for the film \"heat\" is capitalized as \"Blue\", but the key in the rooms dictionary is lowercase \"blue\".\nFile: cinema/store.py\nLines: 4-4\n```python\n    \"heat\": {\"title\": \"Heat\", \"minutes\": 170, \"room\": \"blue\"},\n```",
+          "changes": [
+            {
+              "file": "cinema/store.py",
+              "first_line": 4,
+              "last_line": 4,
+              "new_lines": [
+                "    \"heat\": {\"title\": \"Heat\", \"minutes\": 170, \"room\": \"blue\"},"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/store.py": "films = {\n    \"arrival\": {\"title\": \"Arrival\", \"minutes\": 116, \"room\": \"blue\"},\n    \"coco\": {\"title\": \"Coco\", \"minutes\": 105, \"room\": \"red\"},\n    \"heat\": {\"title\": \"Heat\", \"minutes\": 170, \"room\": \"blue\"},\n    \"paddington\": {\"title\": \"Paddington\", \"minutes\": \"95\", \"room\": \"red\"},\n}\nrooms = {\n    \"blue\": {\"seats\": 40, \"rows\": 5},\n    \"red\": {\"seats\": 24, \"rows\": 4},\n    \"garden\": {\"seats\": 30, \"rows\": 0},\n}\nstars = {\"arrival\": [5, 4, 3], \"coco\": [5, 5], \"heat\": []}\ntrailers = {\n    \"arrival\": {\"address\": \"https://films.example/arrival\"},\n    \"coco\": {\"address\": \"https://films.example/coco\"},\n    \"heat\": None,\n}\nshow_hours = [11, 14, 17, 20]\nticket_prices = {\"adult\": 11, \"child\": 7, \"senior\": 8}\nmembers = {\n    \"ravi\": {\"name\": \"Ravi\", \"points\": 120, \"birthday\": \"1999-05-14\"},\n    \"ella\": {\"name\": \"Ella\", \"points\": 40, \"birthday\": \"14.02.2001\"},\n}\nbookings = {}\n"
+          },
+          "seconds": 24.6
+        }
+      ]
+    },
+    {
+      "break_name": "film length saved as text",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The 'minutes' value for 'paddington' was stored as a string instead of an integer.\nFile: cinema/store.py\nLines: 5-5\n```python\n    \"paddington\": {\"title\": \"Paddington\", \"minutes\": 95, \"room\": \"red\"},\n```",
+          "changes": [
+            {
+              "file": "cinema/store.py",
+              "first_line": 5,
+              "last_line": 5,
+              "new_lines": [
+                "    \"paddington\": {\"title\": \"Paddington\", \"minutes\": 95, \"room\": \"red\"},"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/store.py": "films = {\n    \"arrival\": {\"title\": \"Arrival\", \"minutes\": 116, \"room\": \"blue\"},\n    \"coco\": {\"title\": \"Coco\", \"minutes\": 105, \"room\": \"red\"},\n    \"heat\": {\"title\": \"Heat\", \"minutes\": 170, \"room\": \"Blue\"},\n    \"paddington\": {\"title\": \"Paddington\", \"minutes\": 95, \"room\": \"red\"},\n}\nrooms = {\n    \"blue\": {\"seats\": 40, \"rows\": 5},\n    \"red\": {\"seats\": 24, \"rows\": 4},\n    \"garden\": {\"seats\": 30, \"rows\": 0},\n}\nstars = {\"arrival\": [5, 4, 3], \"coco\": [5, 5], \"heat\": []}\ntrailers = {\n    \"arrival\": {\"address\": \"https://films.example/arrival\"},\n    \"coco\": {\"address\": \"https://films.example/coco\"},\n    \"heat\": None,\n}\nshow_hours = [11, 14, 17, 20]\nticket_prices = {\"adult\": 11, \"child\": 7, \"senior\": 8}\nmembers = {\n    \"ravi\": {\"name\": \"Ravi\", \"points\": 120, \"birthday\": \"1999-05-14\"},\n    \"ella\": {\"name\": \"Ella\", \"points\": 40, \"birthday\": \"14.02.2001\"},\n}\nbookings = {}\n"
+          },
+          "seconds": 24.0
+        }
+      ]
+    },
+    {
+      "break_name": "booked seats saved as text",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The `seats` value is stored as a string instead of an integer, causing a TypeError during calculation.\nFile: cinema/tickets.py\nLines: 35-37\n```python\ndef book_seats(person, film_name, seats):\n    bookings[person] = {\"film\": film_name, \"seats\": int(seats)}\n    return {\"person\": person, \"booked\": film_name}\n```",
+          "changes": [
+            {
+              "file": "cinema/tickets.py",
+              "first_line": 35,
+              "last_line": 37,
+              "new_lines": [
+                "def book_seats(person, film_name, seats):",
+                "    bookings[person] = {\"film\": film_name, \"seats\": int(seats)}",
+                "    return {\"person\": person, \"booked\": film_name}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/tickets.py": "from fastapi import APIRouter\n\nfrom cinema.prices import make_ticket, price_for_age\nfrom cinema.store import bookings, films, ticket_prices\n\nticket_pages = APIRouter()\n\ntickets_sold = 0\n\n\n@ticket_pages.get(\"/ticket-prices\")\ndef show_ticket_prices():\n    return ticket_prices\n\n\n@ticket_pages.get(\"/price/{age}\")\ndef show_price(age):\n    price = price_for_age(int(age))\n    return {\"age\": int(age), \"price_with_glasses\": price + 2}\n\n\n@ticket_pages.get(\"/ticket/{film_name}/{seat}\")\ndef show_ticket(film_name, seat):\n    ticket = make_ticket(int(seat), films[film_name][\"title\"])\n    return {\"ticket\": ticket}\n\n\n@ticket_pages.get(\"/sell-ticket\")\ndef sell_ticket():\n    tickets_sold = tickets_sold + 1\n    return {\"tickets_sold\": tickets_sold}\n\n\n@ticket_pages.get(\"/book/{person}/{film_name}/{seats}\")\ndef book_seats(person, film_name, seats):\n    bookings[person] = {\"film\": film_name, \"seats\": int(seats)}\n    return {\"person\": person, \"booked\": film_name}\n\n\n@ticket_pages.get(\"/pay/{person}\")\ndef show_pay(person):\n    total = ticket_prices[\"adult\"] * bookings[person][\"seats\"] + 1\n    return {\"person\": person, \"total_with_fee\": total}\n\n\n@ticket_pages.get(\"/cancel/{person}\")\ndef cancel_booking(person):\n    booking = bookings.pop(person)\n    return {\"cancelled\": booking[\"film\"]}\n\n\n@ticket_pages.get(\"/cancel-film/{film_name}\")\ndef cancel_film(film_name):\n    for person in bookings:\n        if bookings[person][\"film\"] == film_name:\n            del bookings[person]\n    return {\"film\": film_name, \"bookings_left\": len(bookings)}\n"
+          },
+          "seconds": 7.3
+        }
+      ]
+    },
+    {
+      "break_name": "points saved under wrong name",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The `join_club` function saves the key as `point` instead of `points`, causing a `KeyError` when accessed.\nFile: cinema/members.py\nLines: 18-18\n```python\n    members[member_name] = {\"name\": member_name, \"points\": 10}\n```",
+          "changes": [
+            {
+              "file": "cinema/members.py",
+              "first_line": 18,
+              "last_line": 18,
+              "new_lines": [
+                "    members[member_name] = {\"name\": member_name, \"points\": 10}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/members.py": "from datetime import datetime\n\nfrom fastapi import APIRouter\n\nfrom cinema.store import members\n\nmember_pages = APIRouter()\n\n\ndef find_member(member_name):\n    for name in members:\n        if name == member_name:\n            return members[name]\n\n\n@member_pages.get(\"/join/{member_name}\")\ndef join_club(member_name):\n    members[member_name] = {\"name\": member_name, \"points\": 10}\n    return {\"welcome\": member_name}\n\n\n@member_pages.get(\"/points/{member_name}\")\ndef show_points(member_name):\n    member = find_member(member_name)\n    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}\n\n\n@member_pages.get(\"/birthday/{member_name}\")\ndef show_birthday(member_name):\n    birthday = datetime.strptime(members[member_name][\"birthday\"], \"%Y-%m-%d\")\n    return {\"member\": member_name, \"birthday_month\": birthday.month}\n\n\n@member_pages.get(\"/use-points/{member_name}/{points}\")\ndef use_points(member_name, points):\n    points_left = members[member_name][\"points\"] - int(points)\n    return {\"member\": member_name, \"points_left\": points_left}\n\n\n# pages are found by name, so new page needs only one line here\ndef show_club_days():\n    return {\"club_days\": [\"monday\", \"thursday\"]}\n\n\ndef show_club_gift():\n    return {\"gift\": \"poster\"}\n\n\nclub_pages = {\"days\": show_club_days, \"gift\": show_club_gift()}\n\n\n@member_pages.get(\"/club/{page_name}\")\ndef show_club_page(page_name):\n    show_page = club_pages[page_name]\n    return show_page()\n"
+          },
+          "seconds": 26.1
+        }
+      ]
+    },
+    {
+      "break_name": "price function forgets adults",
+      "result": "repaired",
+      "first_try_right": false,
+      "tries": [
+        {
+          "ai_answer": "Reason: The `price_for_age` function does not have a return statement for ages between 12 and 65, resulting in `None`.\nFile: cinema/prices.py\nLines: 4-12\n```python\ndef price_for_age(age):\n    if age < 12:\n        return ticket_prices[\"child\"]\n    if age > 65:\n        return ticket_prices[\"senior\"]\n    return ticket_prices[\"adult\"]\n```",
+          "changes": [
+            {
+              "file": "cinema/prices.py",
+              "first_line": 4,
+              "last_line": 12,
+              "new_lines": [
+                "def price_for_age(age):",
+                "    if age < 12:",
+                "        return ticket_prices[\"child\"]",
+                "    if age > 65:",
+                "        return ticket_prices[\"senior\"]",
+                "    return ticket_prices[\"adult\"]"
+              ]
+            }
+          ],
+          "problem": "The page start of app still breaks: ImportError: cannot import name 'make_ticket' from 'cinema.prices' (/app/cinema/prices.py) in cinema/tickets.py line 3: from cinema.prices import make_ticket, price_for_age",
+          "changed_files": {
+            "cinema/prices.py": "from cinema.store import ticket_prices\n\n\ndef price_for_age(age):\n    if age < 12:\n        return ticket_prices[\"child\"]\n    if age > 65:\n        return ticket_prices[\"senior\"]\n    return ticket_prices[\"adult\"]\n    return title.upper() + \" seat \" + str(seat)\n"
+          },
+          "seconds": 27.6
+        },
+        {
+          "ai_answer": "Reason: The previous fix removed the `make_ticket` function from the file, causing an import error.\nFile: cinema/prices.py\nLines: 4-15\n```python\ndef price_for_age(age):\n    if age < 12:\n        return ticket_prices[\"child\"]\n    if age > 65:\n        return ticket_prices[\"senior\"]\n    return ticket_prices[\"adult\"]\n\ndef make_ticket(title, seat):\n    return title.upper() + \" seat \" + str(seat)\n```",
+          "changes": [
+            {
+              "file": "cinema/prices.py",
+              "first_line": 4,
+              "last_line": 15,
+              "new_lines": [
+                "def price_for_age(age):",
+                "    if age < 12:",
+                "        return ticket_prices[\"child\"]",
+                "    if age > 65:",
+                "        return ticket_prices[\"senior\"]",
+                "    return ticket_prices[\"adult\"]",
+                "",
+                "def make_ticket(title, seat):",
+                "    return title.upper() + \" seat \" + str(seat)"
+              ]
+            }
+          ],
+          "problem": "The file has only 13 lines.",
+          "changed_files": {},
+          "seconds": 7.7
+        },
+        {
+          "ai_answer": "Reason: The previous fix included lines that were not in the original file, causing a mismatch in the file length.\nFile: cinema/prices.py\nLines: 4-12\n```python\ndef price_for_age(age):\n    if age < 12:\n        return ticket_prices[\"child\"]\n    if age > 65:\n        return ticket_prices[\"senior\"]\n    return ticket_prices[\"adult\"]\n```",
+          "changes": [
+            {
+              "file": "cinema/prices.py",
+              "first_line": 4,
+              "last_line": 12,
+              "new_lines": [
+                "def price_for_age(age):",
+                "    if age < 12:",
+                "        return ticket_prices[\"child\"]",
+                "    if age > 65:",
+                "        return ticket_prices[\"senior\"]",
+                "    return ticket_prices[\"adult\"]"
+              ]
+            }
+          ],
+          "problem": "You already tried exactly this. The page start of app still breaks: ImportError: cannot import name 'make_ticket' from 'cinema.prices' (/app/cinema/prices.py) in cinema/tickets.py line 3: from cinema.prices import make_ticket, price_for_age",
+          "changed_files": {},
+          "seconds": 7.4
+        },
+        {
+          "ai_answer": "Reason: The previous fix replaced the entire block including the `make_ticket` function, but the file only has 13 lines total, and the `make_ticket` function starts at line 12.\nFile: cinema/prices.py\nLines: 4-10\n```python\ndef price_for_age(age):\n    if age < 12:\n        return ticket_prices[\"child\"]\n    if age > 65:\n        return ticket_prices[\"senior\"]\n    return ticket_prices[\"adult\"]\n```",
+          "changes": [
+            {
+              "file": "cinema/prices.py",
+              "first_line": 4,
+              "last_line": 10,
+              "new_lines": [
+                "def price_for_age(age):",
+                "    if age < 12:",
+                "        return ticket_prices[\"child\"]",
+                "    if age > 65:",
+                "        return ticket_prices[\"senior\"]",
+                "    return ticket_prices[\"adult\"]"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/prices.py": "from cinema.store import ticket_prices\n\n\ndef price_for_age(age):\n    if age < 12:\n        return ticket_prices[\"child\"]\n    if age > 65:\n        return ticket_prices[\"senior\"]\n    return ticket_prices[\"adult\"]\n\ndef make_ticket(title, seat):\n    return title.upper() + \" seat \" + str(seat)\n"
+          },
+          "seconds": 7.6
+        }
+      ]
+    },
+    {
+      "break_name": "ticket gets values in wrong order",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The arguments in the `make_ticket` function were passed in the wrong order.\nFile: cinema/tickets.py\nLines: 23-24\n```python\ndef show_ticket(film_name, seat):\n    ticket = make_ticket(films[film_name][\"title\"], int(seat))\n    return {\"ticket\": ticket}\n```",
+          "changes": [
+            {
+              "file": "cinema/tickets.py",
+              "first_line": 23,
+              "last_line": 24,
+              "new_lines": [
+                "def show_ticket(film_name, seat):",
+                "    ticket = make_ticket(films[film_name][\"title\"], int(seat))",
+                "    return {\"ticket\": ticket}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/tickets.py": "from fastapi import APIRouter\n\nfrom cinema.prices import make_ticket, price_for_age\nfrom cinema.store import bookings, films, ticket_prices\n\nticket_pages = APIRouter()\n\ntickets_sold = 0\n\n\n@ticket_pages.get(\"/ticket-prices\")\ndef show_ticket_prices():\n    return ticket_prices\n\n\n@ticket_pages.get(\"/price/{age}\")\ndef show_price(age):\n    price = price_for_age(int(age))\n    return {\"age\": int(age), \"price_with_glasses\": price + 2}\n\n\n@ticket_pages.get(\"/ticket/{film_name}/{seat}\")\ndef show_ticket(film_name, seat):\n    ticket = make_ticket(films[film_name][\"title\"], int(seat))\n    return {\"ticket\": ticket}\n    return {\"ticket\": ticket}\n\n\n@ticket_pages.get(\"/sell-ticket\")\ndef sell_ticket():\n    tickets_sold = tickets_sold + 1\n    return {\"tickets_sold\": tickets_sold}\n\n\n@ticket_pages.get(\"/book/{person}/{film_name}/{seats}\")\ndef book_seats(person, film_name, seats):\n    bookings[person] = {\"film\": film_name, \"seats\": seats}\n    return {\"person\": person, \"booked\": film_name}\n\n\n@ticket_pages.get(\"/pay/{person}\")\ndef show_pay(person):\n    total = ticket_prices[\"adult\"] * bookings[person][\"seats\"] + 1\n    return {\"person\": person, \"total_with_fee\": total}\n\n\n@ticket_pages.get(\"/cancel/{person}\")\ndef cancel_booking(person):\n    booking = bookings.pop(person)\n    return {\"cancelled\": booking[\"film\"]}\n\n\n@ticket_pages.get(\"/cancel-film/{film_name}\")\ndef cancel_film(film_name):\n    for person in bookings:\n        if bookings[person][\"film\"] == film_name:\n            del bookings[person]\n    return {\"film\": film_name, \"bookings_left\": len(bookings)}\n"
+          },
+          "seconds": 7.1
+        }
+      ]
+    },
+    {
+      "break_name": "sold tickets are not remembered",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The variable `tickets_sold` is treated as a local variable because of the assignment, but it needs to refer to the global variable.\nFile: cinema/tickets.py\nLines: 8-31\n```python\ntickets_sold = 0\n\n@ticket_pages.get(\"/ticket-prices\")\ndef show_ticket_prices():\n    return ticket_prices\n\n@ticket_pages.get(\"/price/{age}\")\ndef show_price(age):\n    price = price_for_age(int(age))\n    return {\"age\": int(age), \"price_with_glasses\": price + 2}\n\n@ticket_pages.get(\"/ticket/{film_name}/{seat}\")\ndef show_ticket(film_name, seat):\n    ticket = make_ticket(int(seat), films[film_name][\"title\"])\n    return {\"ticket\": ticket}\n\n@ticket_pages.get(\"/sell-ticket\")\ndef sell_ticket():\n    global tickets_sold\n    tickets_sold = tickets_sold + 1\n    return {\"tickets_sold\": tickets_sold}\n```",
+          "changes": [
+            {
+              "file": "cinema/tickets.py",
+              "first_line": 8,
+              "last_line": 31,
+              "new_lines": [
+                "tickets_sold = 0",
+                "",
+                "@ticket_pages.get(\"/ticket-prices\")",
+                "def show_ticket_prices():",
+                "    return ticket_prices",
+                "",
+                "@ticket_pages.get(\"/price/{age}\")",
+                "def show_price(age):",
+                "    price = price_for_age(int(age))",
+                "    return {\"age\": int(age), \"price_with_glasses\": price + 2}",
+                "",
+                "@ticket_pages.get(\"/ticket/{film_name}/{seat}\")",
+                "def show_ticket(film_name, seat):",
+                "    ticket = make_ticket(int(seat), films[film_name][\"title\"])",
+                "    return {\"ticket\": ticket}",
+                "",
+                "@ticket_pages.get(\"/sell-ticket\")",
+                "def sell_ticket():",
+                "    global tickets_sold",
+                "    tickets_sold = tickets_sold + 1",
+                "    return {\"tickets_sold\": tickets_sold}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/tickets.py": "from fastapi import APIRouter\n\nfrom cinema.prices import make_ticket, price_for_age\nfrom cinema.store import bookings, films, ticket_prices\n\nticket_pages = APIRouter()\n\ntickets_sold = 0\n\n@ticket_pages.get(\"/ticket-prices\")\ndef show_ticket_prices():\n    return ticket_prices\n\n@ticket_pages.get(\"/price/{age}\")\ndef show_price(age):\n    price = price_for_age(int(age))\n    return {\"age\": int(age), \"price_with_glasses\": price + 2}\n\n@ticket_pages.get(\"/ticket/{film_name}/{seat}\")\ndef show_ticket(film_name, seat):\n    ticket = make_ticket(int(seat), films[film_name][\"title\"])\n    return {\"ticket\": ticket}\n\n@ticket_pages.get(\"/sell-ticket\")\ndef sell_ticket():\n    global tickets_sold\n    tickets_sold = tickets_sold + 1\n    return {\"tickets_sold\": tickets_sold}\n\n\n@ticket_pages.get(\"/book/{person}/{film_name}/{seats}\")\ndef book_seats(person, film_name, seats):\n    bookings[person] = {\"film\": film_name, \"seats\": seats}\n    return {\"person\": person, \"booked\": film_name}\n\n\n@ticket_pages.get(\"/pay/{person}\")\ndef show_pay(person):\n    total = ticket_prices[\"adult\"] * bookings[person][\"seats\"] + 1\n    return {\"person\": person, \"total_with_fee\": total}\n\n\n@ticket_pages.get(\"/cancel/{person}\")\ndef cancel_booking(person):\n    booking = bookings.pop(person)\n    return {\"cancelled\": booking[\"film\"]}\n\n\n@ticket_pages.get(\"/cancel-film/{film_name}\")\ndef cancel_film(film_name):\n    for person in bookings:\n        if bookings[person][\"film\"] == film_name:\n            del bookings[person]\n    return {\"film\": film_name, \"bookings_left\": len(bookings)}\n"
+          },
+          "seconds": 13.7
+        }
+      ]
+    },
+    {
+      "break_name": "list changes while it is read",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: Modifying a dictionary while iterating over it causes a RuntimeError.\nFile: cinema/tickets.py\nLines: 54-56\n```python\n    for person in list(bookings.keys()):\n        if bookings[person][\"film\"] == film_name:\n            del bookings[person]\n```",
+          "changes": [
+            {
+              "file": "cinema/tickets.py",
+              "first_line": 54,
+              "last_line": 56,
+              "new_lines": [
+                "    for person in list(bookings.keys()):",
+                "        if bookings[person][\"film\"] == film_name:",
+                "            del bookings[person]"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/tickets.py": "from fastapi import APIRouter\n\nfrom cinema.prices import make_ticket, price_for_age\nfrom cinema.store import bookings, films, ticket_prices\n\nticket_pages = APIRouter()\n\ntickets_sold = 0\n\n\n@ticket_pages.get(\"/ticket-prices\")\ndef show_ticket_prices():\n    return ticket_prices\n\n\n@ticket_pages.get(\"/price/{age}\")\ndef show_price(age):\n    price = price_for_age(int(age))\n    return {\"age\": int(age), \"price_with_glasses\": price + 2}\n\n\n@ticket_pages.get(\"/ticket/{film_name}/{seat}\")\ndef show_ticket(film_name, seat):\n    ticket = make_ticket(int(seat), films[film_name][\"title\"])\n    return {\"ticket\": ticket}\n\n\n@ticket_pages.get(\"/sell-ticket\")\ndef sell_ticket():\n    tickets_sold = tickets_sold + 1\n    return {\"tickets_sold\": tickets_sold}\n\n\n@ticket_pages.get(\"/book/{person}/{film_name}/{seats}\")\ndef book_seats(person, film_name, seats):\n    bookings[person] = {\"film\": film_name, \"seats\": seats}\n    return {\"person\": person, \"booked\": film_name}\n\n\n@ticket_pages.get(\"/pay/{person}\")\ndef show_pay(person):\n    total = ticket_prices[\"adult\"] * bookings[person][\"seats\"] + 1\n    return {\"person\": person, \"total_with_fee\": total}\n\n\n@ticket_pages.get(\"/cancel/{person}\")\ndef cancel_booking(person):\n    booking = bookings.pop(person)\n    return {\"cancelled\": booking[\"film\"]}\n\n\n@ticket_pages.get(\"/cancel-film/{film_name}\")\ndef cancel_film(film_name):\n    for person in list(bookings.keys()):\n        if bookings[person][\"film\"] == film_name:\n            del bookings[person]\n    return {\"film\": film_name, \"bookings_left\": len(bookings)}\n"
+          },
+          "seconds": 5.4
+        }
+      ]
+    },
+    {
+      "break_name": "birthday written in other form",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The birthday for 'ella' was incorrectly set to 'hidden' instead of a valid date format.\nFile: cinema/store.py\nLines: 22-23\n```python\n    \"ella\": {\"name\": \"Ella\", \"points\": 40, \"birthday\": \"2001-02-14\"},\n}\n```",
+          "changes": [
+            {
+              "file": "cinema/store.py",
+              "first_line": 22,
+              "last_line": 23,
+              "new_lines": [
+                "    \"ella\": {\"name\": \"Ella\", \"points\": 40, \"birthday\": \"2001-02-14\"},",
+                "}"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/store.py": "films = {\n    \"arrival\": {\"title\": \"Arrival\", \"minutes\": 116, \"room\": \"blue\"},\n    \"coco\": {\"title\": \"Coco\", \"minutes\": 105, \"room\": \"red\"},\n    \"heat\": {\"title\": \"Heat\", \"minutes\": 170, \"room\": \"Blue\"},\n    \"paddington\": {\"title\": \"Paddington\", \"minutes\": \"95\", \"room\": \"red\"},\n}\nrooms = {\n    \"blue\": {\"seats\": 40, \"rows\": 5},\n    \"red\": {\"seats\": 24, \"rows\": 4},\n    \"garden\": {\"seats\": 30, \"rows\": 0},\n}\nstars = {\"arrival\": [5, 4, 3], \"coco\": [5, 5], \"heat\": []}\ntrailers = {\n    \"arrival\": {\"address\": \"https://films.example/arrival\"},\n    \"coco\": {\"address\": \"https://films.example/coco\"},\n    \"heat\": None,\n}\nshow_hours = [11, 14, 17, 20]\nticket_prices = {\"adult\": 11, \"child\": 7, \"senior\": 8}\nmembers = {\n    \"ravi\": {\"name\": \"Ravi\", \"points\": 120, \"birthday\": \"1999-05-14\"},\n    \"ella\": {\"name\": \"Ella\", \"points\": 40, \"birthday\": \"2001-02-14\"},\n}\nbookings = {}\n"
+          },
+          "seconds": 6.5
+        }
+      ]
+    },
+    {
+      "break_name": "club page is opened too early",
+      "result": "repaired",
+      "first_try_right": true,
+      "tries": [
+        {
+          "ai_answer": "Reason: The `club_pages` dictionary stores the result of `show_club_gift()` instead of the function itself.\nFile: cinema/members.py\nLines: 49-55\n```python\nclub_pages = {\"days\": show_club_days, \"gift\": show_club_gift}\n\n@member_pages.get(\"/club/{page_name}\")\ndef show_club_page(page_name):\n    show_page = club_pages[page_name]\n    return show_page()\n```",
+          "changes": [
+            {
+              "file": "cinema/members.py",
+              "first_line": 49,
+              "last_line": 55,
+              "new_lines": [
+                "club_pages = {\"days\": show_club_days, \"gift\": show_club_gift}",
+                "",
+                "@member_pages.get(\"/club/{page_name}\")",
+                "def show_club_page(page_name):",
+                "    show_page = club_pages[page_name]",
+                "    return show_page()"
+              ]
+            }
+          ],
+          "problem": "",
+          "changed_files": {
+            "cinema/members.py": "from datetime import datetime\n\nfrom fastapi import APIRouter\n\nfrom cinema.store import members\n\nmember_pages = APIRouter()\n\n\ndef find_member(member_name):\n    for name in members:\n        if name == member_name:\n            return members[name]\n\n\n@member_pages.get(\"/join/{member_name}\")\ndef join_club(member_name):\n    members[member_name] = {\"name\": member_name, \"point\": 10}\n    return {\"welcome\": member_name}\n\n\n@member_pages.get(\"/points/{member_name}\")\ndef show_points(member_name):\n    member = find_member(member_name)\n    return {\"member\": member[\"name\"], \"points\": member[\"points\"]}\n\n\n@member_pages.get(\"/birthday/{member_name}\")\ndef show_birthday(member_name):\n    birthday = datetime.strptime(members[member_name][\"birthday\"], \"%Y-%m-%d\")\n    return {\"member\": member_name, \"birthday_month\": birthday.month}\n\n\n@member_pages.get(\"/use-points/{member_name}/{points}\")\ndef use_points(member_name, points):\n    points_left = members[member_name][\"points\"] - int(points)\n    return {\"member\": member_name, \"points_left\": points_left}\n\n\n# pages are found by name, so new page needs only one line here\ndef show_club_days():\n    return {\"club_days\": [\"monday\", \"thursday\"]}\n\n\ndef show_club_gift():\n    return {\"gift\": \"poster\"}\n\n\nclub_pages = {\"days\": show_club_days, \"gift\": show_club_gift}\n\n@member_pages.get(\"/club/{page_name}\")\ndef show_club_page(page_name):\n    show_page = club_pages[page_name]\n    return show_page()\n"
+          },
+          "seconds": 26.1
+        }
+      ]
+    }
+  ]
+}

@@ -80,6 +80,23 @@ h1 span { display: block; }
 code { font: 400 0.88em/1.6 var(--mono); }
 .answer .saved { font-size: 14px; color: var(--soft); margin: 1.4rem 0 0; }
 
+.repair { border-top: 1px solid var(--rule); padding: 5rem 0 6rem; }
+.repair .wrap { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; }
+.repair h2 { font: 300 27px/1.2 var(--show); letter-spacing: -0.015em; margin: 0 0 1rem; }
+.repair .lead { margin: 0 0 1.6rem; }
+.repair .pick-list { display: block; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { position: relative; padding: 0 0 2rem 2rem; border-left: 1px solid #c6ccd1; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before { content: ""; position: absolute; left: -6px; top: 0.5em; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
+.steps li.bad::before { background: var(--broke); }
+.steps h3 { font: 600 17px/1.6 var(--sans); margin: 0 0 0.3rem; }
+.steps li.bad h3 { color: var(--broke); }
+.steps p { margin: 0 0 0.6rem; max-width: 46rem; overflow-wrap: anywhere; }
+.steps p:last-child { margin-bottom: 0; }
+.steps .place { font-size: 14px; color: var(--soft); margin-bottom: 0.35rem; }
+.steps pre { margin: 0 0 0.9rem; padding: 0.8rem 1rem; overflow-x: auto; border-radius: 10px; background: var(--mist); font: 400 13.5px/1.7 var(--mono); }
+
 .numbers { border-top: 1px solid var(--rule); padding: 5rem 0 6rem; }
 .numbers .wrap { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 4rem; }
 .numbers table { border-collapse: collapse; width: 100%; max-width: 40rem; }
@@ -95,7 +112,7 @@ code { font: 400 0.88em/1.6 var(--mono); }
 .foot .wrap { padding-top: 1.6rem; padding-bottom: 2.4rem; }
 
 @media (max-width: 1000px) {
-  .stage, .numbers .wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .stage, .numbers .wrap, .repair .wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .pick-list { display: none; }
   .pick-select { display: block; width: 100%; padding: 0.85rem 2.4rem 0.85rem 1rem; border: 1px solid #c6ccd1; border-radius: 10px; color: var(--ink); font: 400 16px/1.4 var(--sans); appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314181c' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center; text-overflow: ellipsis; }
 }
@@ -110,7 +127,10 @@ code { font: 400 0.88em/1.6 var(--mono); }
   .code { height: 21rem; font-size: 12.5px; }
   .line .no { width: 3em; padding-right: 0.9em; }
   .ask button { width: 100%; }
-  .numbers { padding: 3.2rem 0 3.6rem; }
+  .numbers, .repair { padding: 3.2rem 0 3.6rem; }
+  .repair h2 { font-size: 23px; }
+  .steps li { padding-left: 1.4rem; }
+  .steps pre { font-size: 12.5px; }
   .numbers th, .numbers td { font-size: 15px; padding-right: 0.6rem; }
 }
 </style>
@@ -149,6 +169,17 @@ code { font: 400 0.88em/1.6 var(--mono); }
     </section>
   </div>
 
+  <section class="repair" aria-labelledby="repair-title">
+    <div class="wrap">
+      <div>
+        <h2 id="repair-title">Can it repair the app too?</h2>
+        <p class="lead">It writes a repair and tests it in a closed copy of the app. If the test fails, it reads why and tries again. Two of these four repairs look fine, but are wrong.</p>
+        <ul class="pick-list" id="repair-list"></ul>
+      </div>
+      <ol class="steps" id="steps" aria-live="polite"></ol>
+    </div>
+  </section>
+
   <section class="numbers">
     <div class="wrap">
       <h2>How often is it right?</h2>
@@ -171,8 +202,19 @@ code { font: 400 0.88em/1.6 var(--mono); }
             <tr><th scope="row">The Investigator</th><td>32 of 33</td></tr>
           </tbody>
         </table>
-        <p>Both apps are small. Bigger apps, and mistakes made by people, will be harder.</p>
-        <p>The model is free and runs on a laptop, so it is not online. This page shows its saved answers from a real run on 25 December 2026. <a href="https://github.com/stageor/ai-incident-investigator">Run it yourself from GitHub.</a></p>
+        <h3>When it repairs the app</h3>
+        <p>For this test I wrote a new cinema app with 6 files and 20 breaks. The test was saved before it ran, and it ran three times. Hidden checks open each page again and look if the answer is really true.</p>
+        <table>
+          <thead><tr><th scope="col">20 breaks, three runs</th><th scope="col">Repairs</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gave up</th><td>1 of 60</td></tr>
+            <tr><th scope="row">Looks fine, but the answer is wrong</th><td>4 of 60</td></tr>
+            <tr><th scope="row">Really repaired</th><td>55 of 60</td></tr>
+          </tbody>
+        </table>
+        <p>After the first try, 52 of 60 were right. So trying again helps, but only a little.</p>
+        <p>All these apps are small. Bigger apps, and mistakes made by people, will be harder.</p>
+        <p>The model is free and runs on a laptop, so it is not online. This page shows its saved answers from real runs on 25 and 27 December 2026. <a href="https://github.com/stageor/ai-incident-investigator">Run it yourself from GitHub.</a></p>
       </div>
     </div>
   </section>
@@ -181,6 +223,7 @@ code { font: 400 0.88em/1.6 var(--mono); }
 <footer class="foot"><div class="wrap">Built by <a href="https://stageor.github.io/">Stanley George</a></div></footer>
 
 <script src="data.js"></script>
+<script src="repairs.js"></script>
 <script>
 const pickList = document.getElementById("pick-list");
 const pickSelect = document.getElementById("pick-select");
@@ -350,6 +393,54 @@ askButton.addEventListener("click", () => {
 });
 
 openBreak(0);
+
+const repairList = document.getElementById("repair-list");
+const steps = document.getElementById("steps");
+
+function writeStep(title, isBad, inside) {
+  return '<li class="' + (isBad ? "bad" : "") + '"><h3>' + title + "</h3>" + inside + "</li>";
+}
+
+function openRepair(number) {
+  const repair = repairs[number];
+  let text = "";
+  if (repair.open_first.length) text += "<p>Opened first: <code>" + safeText(repair.open_first.join(", ")) + "</code></p>";
+  text += "<p>Opened: <code>" + safeText(repair.address) + "</code></p><p><code>" + safeText(repair.error) + "</code></p>";
+  let list = writeStep("The page breaks", true, text);
+
+  repair.tries.forEach((one, place) => {
+    text = "<p>" + withCode(one.reason) + "</p>";
+    for (const change of one.changes) {
+      const lines = change.first_line === change.last_line ? "line " + change.first_line : "lines " + change.first_line + " to " + change.last_line;
+      text += '<p class="place">New code for ' + lines + " in " + safeText(change.file) + "</p><pre>" + safeText(change.new_lines.join("\n")) + "</pre>";
+    }
+    list += writeStep(repair.tries.length === 1 ? "The AI writes a repair" : "Try " + (place + 1), false, text);
+    if (one.problem) list += writeStep("The test says no", true, "<p>" + safeText(one.problem) + "</p>");
+  });
+
+  const answer = repair.last_answer.replace("answers 200 ", "");
+  text = "<p>The page answers <code>" + safeText(answer) + "</code> and all other pages answer the same as before.</p>";
+  list += writeStep("The test says yes", false, text);
+  list += repair.right
+    ? writeStep("The hidden check agrees", false, "<p>The answer is true. The app is repaired.</p>")
+    : writeStep("The hidden check says no", true, "<p>" + safeText(repair.why_wrong) + "</p>");
+  steps.innerHTML = list;
+
+  for (const button of repairList.querySelectorAll("button")) {
+    button.setAttribute("aria-current", Number(button.dataset.number) === number ? "true" : "false");
+  }
+}
+
+repairs.forEach((repair, number) => {
+  const item = document.createElement("li");
+  item.innerHTML = '<button type="button" data-number="' + number + '">' + safeText(repair.story) + "</button>";
+  repairList.append(item);
+});
+repairList.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) openRepair(Number(button.dataset.number));
+});
+openRepair(0);
 </script>
 </body>
 </html>
