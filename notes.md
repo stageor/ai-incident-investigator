@@ -155,6 +155,27 @@
 - also: ai found forgotten return in real app three times, but in gym it never found it
 - be careful: mistakes were made by program, one at a time. mistakes made by people can be harder
 
+## 19. agent that repairs by itself
+
+- why: until now ai only named guilty line, and in library app 3 of 12 fixes did not work. nobody tested them
+- what: ai writes repair, program puts it in copy of app, opens pages in closed box without internet, and tells ai what went wrong. ai can try 4 times
+- practice run 1, 24 old breaks: 20 right after first try, 22 after trying again
+- problem 1: one break needs change in two places, but ai could change only one
+- problem 2: ai wrote total 0 for quantity "two". page did not break any more, but answer was wrong, and tests did not notice
+- fix: repair can have many places now, and question says never invent 0 or empty text
+- practice run 2: 22 after first try, 24 after trying again
+- also: ai often writes one space too many, now program tries it without that space
+- be careful: i changed program while looking at these 24, so this is practice, not exam
+
+## 20. exam for repairs
+
+- what: new cinema app with 6 files and 20 breaks, 10 easy and 10 hard. agent never saw it
+- how: some checks are hidden from ai. they open page with other values too, so repair for only one value is noticed
+- i checked exam before using it: 20 good repairs pass, and 10 bad ones that only look fine are caught
+- rule: exam is saved in git before running it. it runs three times and all three results count
+- rule: after this i do not change question or program while looking at these 20
+- be careful: i wrote this app and its mistakes myself, and some mistakes are same kind as in practice
+
 ## project is finished
 
 - live link: yes

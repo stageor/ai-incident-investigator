@@ -3,6 +3,7 @@ import sys
 
 from fastapi.testclient import TestClient
 
+from cinema.main import cinema_app
 from gym.main import gym_app
 from library import library_app
 from practice_shop import shop_app
@@ -12,6 +13,7 @@ from real_app import break_real_app
 browsers = {
     "practice_shop.py": TestClient(shop_app, raise_server_exceptions=False),
     "library.py": TestClient(library_app, raise_server_exceptions=False),
+    "cinema/main.py": TestClient(cinema_app, raise_server_exceptions=False),
     "gym/main.py": TestClient(gym_app, raise_server_exceptions=False),
 }
 

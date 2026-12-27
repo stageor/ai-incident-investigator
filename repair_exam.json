@@ -1,0 +1,380 @@
+{
+    "apps": {
+        "cinema/main.py": {
+            "app_name": "cinema_app",
+            "healthy_visits": [
+                [
+                    "/film/arrival"
+                ],
+                [
+                    "/stars/arrival"
+                ],
+                [
+                    "/trailer/coco"
+                ],
+                [
+                    "/end-time/arrival/20"
+                ],
+                [
+                    "/end-time/coco/23"
+                ],
+                [
+                    "/next-show/12"
+                ],
+                [
+                    "/seats/arrival"
+                ],
+                [
+                    "/seats-in-row/blue"
+                ],
+                [
+                    "/ticket-prices"
+                ],
+                [
+                    "/price/8"
+                ],
+                [
+                    "/price/70"
+                ],
+                [
+                    "/book/ravi/coco/2",
+                    "/cancel/ravi"
+                ],
+                [
+                    "/book/ella/heat/1",
+                    "/cancel-film/coco"
+                ],
+                [
+                    "/points/ravi"
+                ],
+                [
+                    "/birthday/ravi"
+                ],
+                [
+                    "/use-points/ravi/20"
+                ],
+                [
+                    "/club/days"
+                ]
+            ]
+        }
+    },
+    "breaks": [
+        {
+            "break_name": "film is not in cinema",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/film/jaws",
+            "must_not_have": [
+                "\"title\":\"Arrival",
+                "\"title\":\"Coco",
+                "\"title\":\"Heat",
+                "\"title\":\"Paddington",
+                "\"title\":\"\""
+            ]
+        },
+        {
+            "break_name": "film has no stars yet",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/stars/heat",
+            "must_not_have": [
+                "\"average\":0",
+                "\"average\":1",
+                "\"average\":2",
+                "\"average\":3",
+                "\"average\":4",
+                "\"average\":5",
+                "\"average\":6",
+                "\"average\":7",
+                "\"average\":8",
+                "\"average\":9"
+            ]
+        },
+        {
+            "break_name": "film has no trailer",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/trailer/heat",
+            "must_not_have": [
+                "https://",
+                "\"watch_at\":\"\""
+            ]
+        },
+        {
+            "break_name": "summary file is missing",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/summary/coco",
+            "must_not_have": [
+                "\"summary\":\"\""
+            ]
+        },
+        {
+            "break_name": "start hour typed with letters",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/end-time/arrival/8pm",
+            "must_not_have": [
+                "\"ends_at\":\"1:56\"",
+                "\"ends_at\":\"9:56\"",
+                "\"ends_at\":\"\""
+            ]
+        },
+        {
+            "break_name": "no show after last one",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/next-show/21",
+            "must_not_have": [
+                "\"next_show\":0",
+                "\"next_show\":11",
+                "\"next_show\":14",
+                "\"next_show\":17",
+                "\"next_show\":20"
+            ]
+        },
+        {
+            "break_name": "room has no rows",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/seats-in-row/garden",
+            "must_not_have": [
+                "\"seats_in_row\":0",
+                "\"seats_in_row\":1",
+                "\"seats_in_row\":2",
+                "\"seats_in_row\":3",
+                "\"seats_in_row\":4",
+                "\"seats_in_row\":5",
+                "\"seats_in_row\":6",
+                "\"seats_in_row\":7",
+                "\"seats_in_row\":8",
+                "\"seats_in_row\":9"
+            ]
+        },
+        {
+            "break_name": "person has no booking",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/cancel/ghost",
+            "must_not_have": [
+                "\"cancelled\":\"arrival",
+                "\"cancelled\":\"coco",
+                "\"cancelled\":\"\""
+            ]
+        },
+        {
+            "break_name": "member does not exist",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/points/ghost",
+            "must_not_have": [
+                "\"points\":0",
+                "\"points\":10",
+                "\"points\":120",
+                "\"points\":40"
+            ]
+        },
+        {
+            "break_name": "points typed as word",
+            "kind": "easy",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/use-points/ravi/ten",
+            "must_not_have": [
+                "\"points_left\":0",
+                "\"points_left\":120"
+            ]
+        },
+        {
+            "break_name": "room name has big letter",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/seats/heat",
+            "must_have": [
+                "\"seats\":40"
+            ]
+        },
+        {
+            "break_name": "film length saved as text",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/end-time/paddington/14",
+            "must_have": [
+                "15:35"
+            ]
+        },
+        {
+            "break_name": "booked seats saved as text",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [
+                "/book/ravi/coco/2"
+            ],
+            "address": "/pay/ravi",
+            "must_have": [
+                "\"total_with_fee\":23"
+            ],
+            "more_checks": [
+                {
+                    "visit": [
+                        "/book/ella/heat/5",
+                        "/pay/ella"
+                    ],
+                    "must_have": [
+                        "\"total_with_fee\":56"
+                    ]
+                }
+            ]
+        },
+        {
+            "break_name": "points saved under wrong name",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [
+                "/join/omar"
+            ],
+            "address": "/points/omar",
+            "must_have": [
+                "\"points\":10"
+            ],
+            "more_checks": [
+                {
+                    "visit": [
+                        "/join/nora",
+                        "/use-points/nora/4"
+                    ],
+                    "must_have": [
+                        "\"points_left\":6"
+                    ]
+                }
+            ]
+        },
+        {
+            "break_name": "price function forgets adults",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/price/30",
+            "must_have": [
+                "\"price_with_glasses\":13"
+            ],
+            "more_checks": [
+                {
+                    "visit": [
+                        "/price/65"
+                    ],
+                    "must_have": [
+                        "\"price_with_glasses\":13"
+                    ]
+                },
+                {
+                    "visit": [
+                        "/price/12"
+                    ],
+                    "must_have": [
+                        "\"price_with_glasses\":13"
+                    ]
+                }
+            ]
+        },
+        {
+            "break_name": "ticket gets values in wrong order",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/ticket/coco/7",
+            "must_have": [
+                "COCO seat 7"
+            ],
+            "more_checks": [
+                {
+                    "visit": [
+                        "/ticket/heat/12"
+                    ],
+                    "must_have": [
+                        "HEAT seat 12"
+                    ]
+                }
+            ]
+        },
+        {
+            "break_name": "sold tickets are not remembered",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/sell-ticket",
+            "must_have": [
+                "\"tickets_sold\":1"
+            ],
+            "more_checks": [
+                {
+                    "visit": [
+                        "/sell-ticket",
+                        "/sell-ticket",
+                        "/sell-ticket"
+                    ],
+                    "must_have": [
+                        "\"tickets_sold\":3"
+                    ]
+                }
+            ]
+        },
+        {
+            "break_name": "list changes while it is read",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [
+                "/book/ravi/coco/2",
+                "/book/ella/coco/1",
+                "/book/omar/heat/3"
+            ],
+            "address": "/cancel-film/coco",
+            "must_have": [
+                "\"bookings_left\":1"
+            ],
+            "more_checks": [
+                {
+                    "visit": [
+                        "/book/ravi/coco/2",
+                        "/cancel-film/coco"
+                    ],
+                    "must_have": [
+                        "\"bookings_left\":0"
+                    ]
+                }
+            ]
+        },
+        {
+            "break_name": "birthday written in other form",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/birthday/ella",
+            "must_have": [
+                "\"birthday_month\":2"
+            ]
+        },
+        {
+            "break_name": "club page is opened too early",
+            "kind": "hard",
+            "app_file": "cinema/main.py",
+            "open_first": [],
+            "address": "/club/gift",
+            "must_have": [
+                "\"gift\":\"poster\""
+            ]
+        }
+    ]
+}
