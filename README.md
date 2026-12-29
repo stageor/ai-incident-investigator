@@ -33,6 +33,18 @@ Every exam ran three times, and the right answers were committed before the firs
 | Docker | the closed box where new code is tested |
 | pytest | 29 tests. GitHub runs them after every push, but not the ones that need the closed box |
 
+## The problem in plain words
+
+Think of a wet spot on the kitchen ceiling. The kitchen is where you see the problem, but the leak is in the bathroom above. Painting the ceiling does not help.
+
+Errors in code are often like this. One line saves a wrong value, and nothing happens. Much later, another line uses this value and the app breaks there. The error message names the second line, because it only knows where the app stopped. A developer then has to walk back through the code, line by line, to find where the wrong value came from.
+
+This project does that walk. It answers three questions:
+
+1. **Where** is the line that made the value wrong?
+2. **Why** did it break, in words that a beginner can read?
+3. **How** can it be repaired, and does the repair really work?
+
 ## Example
 
 A library member borrows a book for 14 days. Later, the page that shows the days left crashes.
@@ -43,6 +55,16 @@ A library member borrows a book for 14 days. Later, the page that shows the days
 | Investigator points to | 51 | `loans[member_name] = {"book": book_id, "days": days}` |
 
 Line 58 is fine. The mistake is on line 51, where the number of days was saved as text. The Investigator suggested `int(days)` on that line.
+
+### What happens with this break, step by step
+
+1. The page crashes. At the same moment, `recorder.py` saves the error, the address that was opened and the values inside the functions. Passwords, emails, phone numbers and card numbers are hidden before anything is saved.
+2. `app_files.py` collects the code that belongs to the app.
+3. `investigator.py` gives all of this to the model with one clear rule: the guilty line must be the same line that the fix changes.
+4. The model sees that `days` was the text "14" and not the number 14. It looks for the line that saved this text, and names line 51.
+5. A person reads the answer: the guilty line, the reason and the corrected line.
+
+The saved values make a real difference. Without them, the model can only guess what was inside `days`. This happened in my practice shop: the model guessed wrong, and its advice would have charged a customer 102 in place of 12.
 
 ## Results
 
@@ -94,6 +116,12 @@ A small gym app, split into 6 files, was used to teach the Investigator to work 
 The model does not always give the same answer to the same question, so a difference of one break can be luck. The gain over the first question is small and not proven yet. In this app it always misses a function that forgets to return its result, but it found the same kind of mistake in the real app. One answer takes about 25 seconds.
 
 </details>
+
+### What these numbers mean
+
+- **The hard breaks are the interesting ones.** On easy breaks, the error message already points to the right line, so simple rules find them too. On hard breaks, simple rules found 0 in both exams. Nearly all of the gain comes from there.
+- **Finding the line is easier than repairing it.** In the library app, all 12 lines were right, but only 9 of the 12 fixes worked. This is why the next part, the agent, tests every repair.
+- **The breaks are small and there is one at a time.** The numbers show that the idea works on small apps. They do not promise the same result on a big one.
 
 ### Repairing the app
 
