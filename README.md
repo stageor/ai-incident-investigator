@@ -144,6 +144,12 @@ The code from the model runs in a Docker container with no internet, no rights t
 
 ## How it works
 
+The project has two parts. The **Investigator** finds the line and explains it. The **agent** repairs it. They can be used one without the other.
+
+**Part 1, finding the line.** The recorder sits quietly inside the app and does nothing while all goes well. When a page breaks, it writes down everything that a developer would like to know: which address was opened, where the code stopped, what the error says and what was inside each value. Then `app_files.py` follows the app from file to file and collects its code. The model gets the code, the error and the values in one question. Before it answers, it has to work in four short steps: which value was wrong, which lines touch this value, which of these lines are correct, and which one made it wrong first.
+
+**Part 2, repairing it.** The agent asks the model for new code, but it does not believe that the code is good. It makes a copy of the app, puts the repair in, and opens the pages inside a closed box. If the broken page still breaks, or a page that worked before now answers something else, the agent sends this problem back to the model and asks again. After four tries it stops and says that it gave up.
+
 ```mermaid
 flowchart TD
     A[App breaks] --> B[recorder.py saves the error and the values]
@@ -177,6 +183,14 @@ watch_app(my_app)
 
 **What a big company would need:** a list of breaks that wait, so that a hundred breaks in one minute do not start a hundred repairs. The same break should be repaired once, not each time it happens. And only the files that matter should go to the model, because a big app does not fit into one question.
 
+## Where this could be used
+
+- **A developer who gets an error from a customer.** The values are saved at the moment of the break, so nobody has to ask the customer to try it again.
+- **A person who is new in a team.** The answer names the file and the line and gives the reason in simple words, so it is also a way to learn the code.
+- **A company that can not send its code to an online service.** The model runs on the same computer, so code and values stay inside.
+
+In all three cases it is a helper. It makes the search shorter, and a person still decides.
+
 ## Limits
 
 - It is tested on five small apps. The biggest one has 233 lines. Bigger apps will be harder.
@@ -187,6 +201,12 @@ watch_app(my_app)
 - The live page replays saved answers from a real run, because the model runs on a laptop.
 - Only about 9,000 letters of code are sent for an app with many files. Files that do not fit are left out, and their names are printed.
 - The recorder hides passwords, emails, phone numbers and card numbers, but not people's names. It can miss private data that has an unusual name and an unusual shape.
+
+## What I would build next
+
+- Send only the files that matter to the model, so that bigger apps fit into one question.
+- Hide people's names in the saved values, not only passwords, emails, phone numbers and card numbers.
+- Test the agent on an app that somebody else wrote. Its exam used my own cinema app.
 
 ## Run it
 
