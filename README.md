@@ -12,6 +12,22 @@ It runs on a laptop with a free local model. There is no API key and no cost, an
 
 *The error message points to line 58. The guilty line is 51.*
 
+## Contents
+
+- [In short](#in-short)
+- [The problem in plain words](#the-problem-in-plain-words)
+- [Example](#example)
+- [Results](#results)
+- [How it works](#how-it-works)
+- [Under the hood](#under-the-hood)
+- [All apps and exams](#all-apps-and-exams)
+- [What the tests check](#what-the-tests-check)
+- [Where this could be used](#where-this-could-be-used)
+- [Limits](#limits)
+- [What I would build next](#what-i-would-build-next)
+- [Run it](#run-it)
+- [Words used here](#words-used-here)
+
 ## In short
 
 | Exam on code it had never seen | Simple rules, no AI | This project |
@@ -183,6 +199,131 @@ watch_app(my_app)
 
 **What a big company would need:** a list of breaks that wait, so that a hundred breaks in one minute do not start a hundred repairs. The same break should be repaired once, not each time it happens. And only the files that matter should go to the model, because a big app does not fit into one question.
 
+## Under the hood
+
+This part is for people who want to read the code. Each point names the file.
+
+### What is saved when an app breaks
+
+`recorder.py` writes one small file for each break. This is the one from the example above, a bit shorter:
+
+```json
+{
+    "address": "/days-left/asha",
+    "app_file": "library.py",
+    "what_went_wrong": "TypeError: unsupported operand type(s) for -: 'str' and 'int'",
+    "values": [
+        "in show_days_left: member_name = 'asha' (str)",
+        "in show_days_left: loan = {'book': 'dune', 'days': '14'} (dict)"
+    ],
+    "shared_values": [
+        "loans['asha'] = {'book': 'dune', 'days': '14'}"
+    ]
+}
+```
+
+The answer is already in there. `'days': '14'` has quotes around the number, so it is text. The error message alone does not show this.
+
+There are two kinds of values. `values` are the ones inside the function that broke. `shared_values` are the lists and dictionaries that the whole app uses, as they were at that moment. The code can still say that a price is 7, while the running app has long changed it.
+
+### How private things are hidden
+
+A saved break can end up in an email or a ticket, so nothing private may be in it. The recorder works in three steps:
+
+1. **By name.** A value is hidden if its name has a word like password, token, card, email, phone, address, eircode or iban in it. Short words like pin or cvv must be a whole part of the name, because "shipping" has pin in it too.
+2. **By shape.** Emails and long numbers are hidden wherever they are, also inside a normal sentence.
+3. **Everywhere.** When a private value is found in one place, it is removed from the page address and the error message too.
+
+One test checks the other side: useful clues must stay. If everything is hidden, the model can only guess.
+
+### How the code is collected
+
+`app_files.py` starts with the file that broke and the main file, and then follows every import. It reads the code without running it. It sends only files of the app, never libraries. The file that broke always goes first, so it is never the one that gets left out.
+
+### How the question to the model grew
+
+Every version of the question is a text file in `questions/`. I changed one thing at a time and tested each version on all practice breaks.
+
+| What changed | Practice score |
+|---|---|
+| First question | 7 of 12 |
+| The model says first which value was wrong, then names the line | 8 of 12 |
+| Clear rules for when the line that broke is guilty itself | **11 of 12** |
+| The model also sees the saved values | 11 of 12, with better advice |
+
+For the gym app with its 6 files, the question needed one more idea:
+
+| What changed | Practice score |
+|---|---|
+| First question for many files | 6 of 8 |
+| Shared data, but no steps | 6 of 8 |
+| Steps, but no shared data | 5 of 8 |
+| **Four short steps and the shared data** | **7, 7 and 6 of 8** |
+
+Before this, the model sometimes named a wrong line, then wrote "wait", checked again and found the right one. It was answering before thinking. The four steps turn this around.
+
+### One repair, try by try
+
+This is from the first exam run. In the cinema app, the function for the price forgets adults, so it gives back nothing for a person of 30.
+
+**Try 1.** The model writes the function again, with the missing line. But it says "replace lines 4 to 12", and in line 12 another function starts. That one is broken now. The box answers:
+
+> The page start of app still breaks: ImportError: cannot import name 'make_ticket' from 'cinema.prices'
+
+**Try 2.** The model reads this and writes: "The previous fix replaced the entire function block including make_ticket, which caused the import error." It sends the same repair again, this time with both functions. All pages work, and the hidden checks agree.
+
+Without the box, try 1 would have looked perfect. The new function was right. Only the place was wrong.
+
+### The closed box
+
+Nobody has read the code of the model when it runs for the first time. So it runs in a Docker container that can do almost nothing:
+
+| Setting | What it stops |
+|---|---|
+| `--network none` | The code can not send anything out or download anything |
+| `--read-only` | It can not change files, also not its own |
+| `--memory 256m`, `--cpus 1` | It can not slow down the laptop |
+| `--pids-limit 100` | It can not start programs without end |
+| `--cap-drop ALL`, `no-new-privileges` | It gets no special rights |
+| User `nobody` | It is not the administrator, not even inside the box |
+| 5 seconds for each visit | An endless loop is stopped |
+
+Every visit runs in its own process. So one page can not change the data for the next one.
+
+### Who decides that a repair is good
+
+There are two different judges, and this is important for reading the scores.
+
+- **The agent's own test.** The broken page must work, and all other pages must answer exactly the same as before. The agent sees this result and can try again.
+- **The hidden checks of the exam.** They look at what the page says, not only if it works, and they open it with other values too. The agent never sees them.
+
+The 4 dangerous repairs passed the first judge and failed the second one. In a real app there is no second judge, so a person has to read the repair.
+
+## All apps and exams
+
+| App | Files | Breaks | Used for |
+|---|---|---|---|
+| Practice shop | 1 | 12 | building the question |
+| Gym | 6 | 8 | learning to work with many files |
+| Library | 1 | 12 | **exam**, find the line |
+| URL shortener by Real Python | 7 | 11 | **exam**, an app I did not write |
+| Shop and library again | 1 each | 24 | building the agent |
+| Cinema | 6 | 20 | **exam**, repair the app |
+
+Each exam has the same rules. The right answers go on GitHub first. Then it runs three times, and all three results count. After that, I do not change the question while looking at these breaks.
+
+I also tested the repair exam itself before using it. 20 good repairs must pass, and 10 bad ones that only look fine must be caught.
+
+## What the tests check
+
+There are 29 tests. They need no AI model.
+
+| File | Tests | Examples |
+|---|---|---|
+| `test_recorder.py` | 10 | A password is removed everywhere. Breaks in the same second are all saved. Useful clues stay |
+| `test_fix_agent.py` | 15 | Two places can be changed. Files outside the app can not be changed. The agent reads the problem and tries again. The box has no internet |
+| `test_app_files.py` | 4 | All files of the gym app are found. A big file is left out and named |
+
 ## Where this could be used
 
 - **A developer who gets an error from a customer.** The values are saved at the moment of the break, so nobody has to ask the customer to try it again.
@@ -328,3 +469,13 @@ The full story, with the failures, is in [notes.md](notes.md).
 | `notes.md` | What broke and how I fixed it |
 
 </details>
+
+## Words used here
+
+| Word | What it means |
+|---|---|
+| Traceback | The long error text. It shows the way through the code to the line where the app stopped |
+| Guilty line | The line that made the value wrong. This is the one that a good fix changes |
+| Agent | A program that asks a model, tries out the answer, and asks again with what it has learned |
+| Container | A closed box in which a program runs, separate from the rest of the computer |
+| Local model | An AI model that runs on your own computer and not at a company |
