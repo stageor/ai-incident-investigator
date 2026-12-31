@@ -70,7 +70,7 @@ Line 58 is fine. The mistake is on line 51, where the number of days was saved a
 4. The model sees that `days` was the text "14" and not the number 14. It looks for the line that saved this text, and names line 51.
 5. A person reads the answer: the guilty line, the reason and the corrected line.
 
-The saved values make a real difference. Without them, the model can only guess what was inside `days`. This happened in my practice shop: the model guessed wrong, and its advice would have charged a customer 102 in place of 12.
+The saved values make a real difference. Without them, the model can only guess what was inside `days`. This happened in my practice shop: the model guessed wrong, and its advice would have charged a customer 102 instead of 12.
 
 ## How it works
 
@@ -168,15 +168,18 @@ The exam is a cinema app with 6 files and 20 breaks that the agent had never see
 | After the first try | 8, 8 and 9 of 10 | 9, 9 and 9 of 10 | 17, 17 and 18 of 20 |
 | **After trying again** | **8, 8 and 9 of 10** | **10, 10 and 10 of 10** | **18, 18 and 19 of 20** |
 
-Together, 55 of 60 repairs were right. The agent gave up one time. The other 4 are the dangerous ones: the page stopped breaking, but its answer was wrong. Example: a garden has 30 seats and no rows, and the agent invented one row so that the page works again.
+Together, 55 of 60 repairs were right. The agent gave up once. The other 4 are the dangerous ones: the page stopped breaking, but its answer was wrong. Example: a garden has 30 seats and no rows, and the agent invented one row so that the page works again.
 
-The agent can not see these 4 mistakes. Hidden checks in the exam found them. So a person must read each repair before it is used.
+The agent cannot see these 4 mistakes. Hidden checks in the exam found them. So a person must read each repair before it is used.
 
 Trying again repaired only one break more in each run. One answer takes about 17 seconds.
 
 The code from the model runs in a Docker container with no internet, no rights to change files, and limits on time and memory.
 
 ## All apps and exams
+
+<details>
+<summary><b>See all five apps and the exam rules</b></summary>
 
 | App | Files | Breaks | Used for |
 |---|---|---|---|
@@ -191,6 +194,8 @@ Each exam has the same rules. The right answers go on GitHub first. Then it runs
 
 I also tested the repair exam itself before using it. 20 good repairs must pass, and 10 bad ones that only look fine must be caught.
 
+</details>
+
 ## Why it is built this way
 
 | Choice | Reason | What I left out |
@@ -202,7 +207,7 @@ I also tested the repair exam itself before using it. 20 good repairs must pass,
 | Four tries, then it stops | In the exam, more tries helped only a little | Trying until it works |
 | A person reads every repair | 4 of 60 repairs passed the test and were still wrong | Putting repairs into the app by itself |
 
-**What a big company would need:** a list of breaks that wait, so that a hundred breaks in one minute do not start a hundred repairs. The same break should be repaired once, not each time it happens. And only the files that matter should go to the model, because a big app does not fit into one question.
+**What a big company would need:** a waiting list, so that a hundred breaks in one minute do not start a hundred repairs. The same break should be repaired once, not each time it happens. And only the files that matter should go to the model, because a big app does not fit into one question.
 
 ## What I learned
 
@@ -239,7 +244,7 @@ The full story, with the failures, is in [notes.md](notes.md).
 
 - **A developer who gets an error from a customer.** The values are saved at the moment of the break, so nobody has to ask the customer to try it again.
 - **A person who is new in a team.** The answer names the file and the line and gives the reason in simple words, so it is also a way to learn the code.
-- **A company that can not send its code to an online service.** The model runs on the same computer, so code and values stay inside.
+- **A company that cannot send its code to an online service.** The model runs on the same computer, so code and values stay inside.
 
 In all three cases it is a helper. It makes the search shorter, and a person still decides.
 
@@ -328,7 +333,7 @@ docker build -t incident-box box
 | `check_fixes.py` | Puts each suggested fix into the app and tests it |
 | `fix_agent.py` | Asks for a repair, reads what went wrong and tries again |
 | `fix_tester.py` and `box/` | Put the repair in a copy of the app and test it in a closed box |
-| `test_fix_agent.py` | Checks the agent, and that the box has no internet and can not change files |
+| `test_fix_agent.py` | Checks the agent, and that the box has no internet and cannot change files |
 | `make_demo.py`, `make_repair_demo.py` and `docs/` | Build and hold the live page |
 | `practice_shop.py` and `answer_sheet.json` | Practice app and its right answers |
 | `library.py` and `final_exam.json` | Final exam app and its right answers |
@@ -444,15 +449,15 @@ Nobody has read the code of the model when it runs for the first time. So it run
 
 | Setting | What it stops |
 |---|---|
-| `--network none` | The code can not send anything out or download anything |
-| `--read-only` | It can not change files, also not its own |
-| `--memory 256m`, `--cpus 1` | It can not slow down the laptop |
-| `--pids-limit 100` | It can not start programs without end |
+| `--network none` | The code cannot send anything out or download anything |
+| `--read-only` | It cannot change any files, not even its own |
+| `--memory 256m`, `--cpus 1` | It cannot slow down the laptop |
+| `--pids-limit 100` | It cannot keep starting new programs forever |
 | `--cap-drop ALL`, `no-new-privileges` | It gets no special rights |
 | User `nobody` | It is not the administrator, not even inside the box |
 | 5 seconds for each visit | An endless loop is stopped |
 
-Every visit runs in its own process. So one page can not change the data for the next one.
+Every visit runs in its own process. So one page cannot change the data for the next one.
 
 </details>
 
@@ -470,13 +475,18 @@ The 4 dangerous repairs passed the first judge and failed the second one. In a r
 
 ## What the tests check
 
+<details>
+<summary><b>See the tests</b></summary>
+
 There are 29 tests. They need no AI model.
 
 | File | Tests | Examples |
 |---|---|---|
 | `test_recorder.py` | 10 | A password is removed everywhere. Breaks in the same second are all saved. Useful clues stay |
-| `test_fix_agent.py` | 15 | Two places can be changed. Files outside the app can not be changed. The agent reads the problem and tries again. The box has no internet |
+| `test_fix_agent.py` | 15 | Two places can be changed. Files outside the app cannot be changed. The agent reads the problem and tries again. The box has no internet |
 | `test_app_files.py` | 4 | All files of the gym app are found. A big file is left out and named |
+
+</details>
 
 <details>
 <summary><b>Words used here</b></summary>
@@ -490,3 +500,4 @@ There are 29 tests. They need no AI model.
 | Local model | An AI model that runs on your own computer and not at a company |
 
 </details>
+
